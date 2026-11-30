@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Hypervalent Public API",
-    "version": "1.14.0",
+    "version": "1.17.0",
     "summary": "The token-authenticated content delivery and authoring API behind Hypervalent Studio.",
     "description": "Every route lives under `/orgs/{org_id}/projects/{projectSlug}/…` — the project is a **required path segment**, never a query\nparameter — except the two org-level discovery reads (`/token`, `/projects`). Authenticate with an organization API token\n(`atk_…`) in `Authorization: Bearer` or `X-API-Key`. Bodies are JSON with camelCase keys. Read responses for organizations\nwithout the `removeBranding` entitlement carry a `poweredBy` string.\n\nThis document is generated from the server's route table and token allow-list; the schemas are hand-authored beside\nthe shapers they describe. See https://docs.hypervalent.io/api/ for the guide.",
     "contact": {
@@ -7331,7 +7331,7 @@
         ],
         "operationId": "getToken",
         "summary": "Who am I",
-        "description": "The presented token's scope, project narrowing, expiry and the public feature trio. A project-narrowed token is a valid caller here (there is no path project to mismatch) and is confined instead.",
+        "description": "The presented token's scope, project narrowing, expiry, its organization (uuid, id and title) and the public feature trio. A project-narrowed token is a valid caller here (there is no path project to mismatch) and is confined instead.",
         "parameters": [
           {
             "name": "org_id",
@@ -7448,7 +7448,7 @@
         ],
         "operationId": "getTokenOrgless",
         "summary": "Who am I (no organization)",
-        "description": "The same answer as `GET /orgs/{org_id}/token` plus the organization the token belongs to — for a caller that does not know its organization yet (an MCP client connected by OAuth login). There is no path organization to cross-check; the token's own organization is used.",
+        "description": "The same answer as `GET /orgs/{org_id}/token` — for a caller that does not know its organization yet (an MCP client connected by OAuth login). There is no path organization to cross-check; the token's own organization is used.",
         "parameters": [],
         "responses": {
           "200": {
@@ -7650,91 +7650,7 @@
       },
       "TokenWhoami": {
         "type": "object",
-        "description": "GET /orgs/{org_id}/token — `shapePublicToken` + `shapePublicFeatures` (`routes/public-org.js`, `routes/public-api.js`).",
-        "required": [
-          "token",
-          "features"
-        ],
-        "properties": {
-          "token": {
-            "type": "object",
-            "required": [
-              "prefix",
-              "title",
-              "scope",
-              "projectUuid",
-              "projectSlug",
-              "expiresAt"
-            ],
-            "properties": {
-              "prefix": {
-                "type": "string",
-                "description": "The 12-character display prefix — the only credential fragment that ever appears in a body."
-              },
-              "title": {
-                "type": "string"
-              },
-              "scope": {
-                "type": "string",
-                "enum": [
-                  "read",
-                  "read_write"
-                ]
-              },
-              "projectUuid": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "uuid",
-                "description": "`null` for an organization-wide token."
-              },
-              "projectSlug": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "description": "`null` for an organization-wide token, or for a narrowed token whose project was deleted."
-              },
-              "expiresAt": {
-                "type": [
-                  "string",
-                  "null"
-                ],
-                "format": "date-time"
-              }
-            }
-          },
-          "features": {
-            "type": "object",
-            "description": "The fixed public feature trio — never the organization's whole entitlement map.",
-            "required": [
-              "mcpServer",
-              "apiTokensWrite",
-              "removeBranding"
-            ],
-            "properties": {
-              "mcpServer": {
-                "type": "boolean"
-              },
-              "apiTokensWrite": {
-                "type": "boolean",
-                "description": "Whether this token may write today: `true` only when its scope is `read_write` AND the plan allows API writes, so a `read` token always answers `false`. The other two flags describe the plan."
-              },
-              "removeBranding": {
-                "type": "boolean"
-              }
-            }
-          },
-          "poweredBy": {
-            "type": "string",
-            "description": "Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses."
-          }
-        }
-      },
-      "TokenWhoamiOrgless": {
-        "type": "object",
-        "description": "GET /token (CMS-687) — the TokenWhoami body plus the token's own organization (`routes/public-org.js`).",
+        "description": "GET /orgs/{org_id}/token — `shapePublicToken`, the token's own organization (CMS-810) and `shapePublicFeatures` (`routes/public-org.js`, `routes/public-api.js`).",
         "required": [
           "token",
           "org",
@@ -7807,7 +7723,119 @@
                   "string",
                   "null"
                 ],
-                "description": "The organization id used in `/orgs/{org_id}/…` paths."
+                "description": "The organization id used in `/orgs/{org_id}/…` paths and in Studio URLs."
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "features": {
+            "type": "object",
+            "description": "The fixed public feature trio — never the organization's whole entitlement map.",
+            "required": [
+              "mcpServer",
+              "apiTokensWrite",
+              "removeBranding"
+            ],
+            "properties": {
+              "mcpServer": {
+                "type": "boolean"
+              },
+              "apiTokensWrite": {
+                "type": "boolean",
+                "description": "Whether this token may write today: `true` only when its scope is `read_write` AND the plan allows API writes, so a `read` token always answers `false`. The other two flags describe the plan."
+              },
+              "removeBranding": {
+                "type": "boolean"
+              }
+            }
+          },
+          "poweredBy": {
+            "type": "string",
+            "description": "Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses."
+          }
+        }
+      },
+      "TokenWhoamiOrgless": {
+        "type": "object",
+        "description": "GET /token (CMS-687) — the TokenWhoami body, for a caller that does not know its organization yet (`routes/public-org.js`).",
+        "required": [
+          "token",
+          "org",
+          "features"
+        ],
+        "properties": {
+          "token": {
+            "type": "object",
+            "required": [
+              "prefix",
+              "title",
+              "scope",
+              "projectUuid",
+              "projectSlug",
+              "expiresAt"
+            ],
+            "properties": {
+              "prefix": {
+                "type": "string",
+                "description": "The 12-character display prefix — the only credential fragment that ever appears in a body."
+              },
+              "title": {
+                "type": "string"
+              },
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "read_write"
+                ]
+              },
+              "projectUuid": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "`null` for an organization-wide token."
+              },
+              "projectSlug": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "`null` for an organization-wide token, or for a narrowed token whose project was deleted."
+              },
+              "expiresAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          },
+          "org": {
+            "type": "object",
+            "required": [
+              "uuid",
+              "slug",
+              "title"
+            ],
+            "properties": {
+              "uuid": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slug": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The organization id used in `/orgs/{org_id}/…` paths and in Studio URLs."
               },
               "title": {
                 "type": [
@@ -8816,6 +8844,11 @@
             "format": "uuid",
             "description": "The molecule TEMPLATE uuid — at the top a molecule the parent `supports`, below a node a molecule its molecule supports."
           },
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "The block's name, shown in Studio's outline. Trimmed; omitted or blank, it is the molecule's title."
+          },
           "atoms": {
             "type": "object",
             "additionalProperties": true,
@@ -8917,10 +8950,10 @@
           "fieldConfig": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale). Any other key is refused."
+            "description": "Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from). Any other key is refused."
           },
           "defaultValue": {
-            "description": "A value of the field's shape: a string for text-like types (a safe link for `link`); for color, a CSS colour string or `{ \"token\": \"<slug>\" }` naming one of the project's published colour roles; for token, `{ \"token\": \"<slug>\" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ \"token\": \"<slug>\" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video. An array of those when `multiple`."
+            "description": "A value of the field's shape: a string for text-like types (a safe link for `link`); for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ \"token\": \"<slug>\" }` naming one of the project's published colour roles; for token, `{ \"token\": \"<slug>\" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ \"token\": \"<slug>\" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video. An array of those when `multiple`."
           }
         }
       },
@@ -9828,7 +9861,7 @@
               "type": "object",
               "additionalProperties": true
             },
-            "description": "The content tree: an array of nodes keyed by atom/molecule slugs. `null` when the version has no content."
+            "description": "The content tree: an array of nodes keyed by atom/molecule slugs, each with the block's `title` (its name in Studio; missing on content saved before every write named its blocks). `null` when the version has no content."
           },
           "rootAtoms": {
             "type": "array",
@@ -10593,7 +10626,7 @@
               "type": "object",
               "additionalProperties": true
             },
-            "description": "The content tree — an array of nodes shaped like the document type's preset template. On an edit it replaces the stored tree whole."
+            "description": "The content tree — an array of nodes shaped like the document type's preset template (`{ uuid, key?, title?, atoms, children }`). A node's `title` is the block's name in Studio's outline: trimmed, at most 255 characters, and the molecule's title when omitted or blank, at every depth. On an edit it replaces the stored tree whole."
           },
           "rootAtoms": {
             "type": "object",
@@ -11139,7 +11172,7 @@
               "type": "object",
               "additionalProperties": true
             },
-            "description": "The content tree. On an edit it replaces the stored tree whole."
+            "description": "The content tree. A node without a `title` is named after its molecule, as on `DocumentWrite`. On an edit it replaces the stored tree whole."
           },
           "rootAtoms": {
             "type": "object",

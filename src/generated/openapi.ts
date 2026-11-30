@@ -678,7 +678,7 @@ export interface paths {
         };
         /**
          * Who am I
-         * @description The presented token's scope, project narrowing, expiry and the public feature trio. A project-narrowed token is a valid caller here (there is no path project to mismatch) and is confined instead.
+         * @description The presented token's scope, project narrowing, expiry, its organization (uuid, id and title) and the public feature trio. A project-narrowed token is a valid caller here (there is no path project to mismatch) and is confined instead.
          */
         get: operations["getToken"];
         put?: never;
@@ -698,7 +698,7 @@ export interface paths {
         };
         /**
          * Who am I (no organization)
-         * @description The same answer as `GET /orgs/{org_id}/token` plus the organization the token belongs to — for a caller that does not know its organization yet (an MCP client connected by OAuth login). There is no path organization to cross-check; the token's own organization is used.
+         * @description The same answer as `GET /orgs/{org_id}/token` — for a caller that does not know its organization yet (an MCP client connected by OAuth login). There is no path organization to cross-check; the token's own organization is used.
          */
         get: operations["getTokenOrgless"];
         put?: never;
@@ -746,7 +746,7 @@ export interface components {
         ErrorEnvelope: {
             error: components["schemas"]["Error"];
         };
-        /** @description GET /orgs/{org_id}/token — `shapePublicToken` + `shapePublicFeatures` (`routes/public-org.js`, `routes/public-api.js`). */
+        /** @description GET /orgs/{org_id}/token — `shapePublicToken`, the token's own organization (CMS-810) and `shapePublicFeatures` (`routes/public-org.js`, `routes/public-api.js`). */
         TokenWhoami: {
             token: {
                 /** @description The 12-character display prefix — the only credential fragment that ever appears in a body. */
@@ -764,6 +764,13 @@ export interface components {
                 /** Format: date-time */
                 expiresAt: string | null;
             };
+            org: {
+                /** Format: uuid */
+                uuid: string;
+                /** @description The organization id used in `/orgs/{org_id}/…` paths and in Studio URLs. */
+                slug: string | null;
+                title: string | null;
+            };
             /** @description The fixed public feature trio — never the organization's whole entitlement map. */
             features: {
                 mcpServer: boolean;
@@ -774,7 +781,7 @@ export interface components {
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
-        /** @description GET /token (CMS-687) — the TokenWhoami body plus the token's own organization (`routes/public-org.js`). */
+        /** @description GET /token (CMS-687) — the TokenWhoami body, for a caller that does not know its organization yet (`routes/public-org.js`). */
         TokenWhoamiOrgless: {
             token: {
                 /** @description The 12-character display prefix — the only credential fragment that ever appears in a body. */
@@ -795,7 +802,7 @@ export interface components {
             org: {
                 /** Format: uuid */
                 uuid: string;
-                /** @description The organization id used in `/orgs/{org_id}/…` paths. */
+                /** @description The organization id used in `/orgs/{org_id}/…` paths and in Studio URLs. */
                 slug: string | null;
                 title: string | null;
             };
@@ -1090,6 +1097,8 @@ export interface components {
              * @description The molecule TEMPLATE uuid — at the top a molecule the parent `supports`, below a node a molecule its molecule supports.
              */
             uuid: string;
+            /** @description The block's name, shown in Studio's outline. Trimmed; omitted or blank, it is the molecule's title. */
+            title?: string;
             /** @description Values keyed by the molecule's bound atom SLUGS. */
             atoms?: {
                 [key: string]: unknown;
@@ -1126,11 +1135,11 @@ export interface components {
              * @enum {boolean|integer}
              */
             multiple?: true | false | 0 | 1;
-            /** @description Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale). Any other key is refused. */
+            /** @description Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from). Any other key is refused. */
             fieldConfig?: {
                 [key: string]: unknown;
             };
-            /** @description A value of the field's shape: a string for text-like types (a safe link for `link`); for color, a CSS colour string or `{ "token": "<slug>" }` naming one of the project's published colour roles; for token, `{ "token": "<slug>" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ "token": "<slug>" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video. An array of those when `multiple`. */
+            /** @description A value of the field's shape: a string for text-like types (a safe link for `link`); for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ "token": "<slug>" }` naming one of the project's published colour roles; for token, `{ "token": "<slug>" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ "token": "<slug>" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video. An array of those when `multiple`. */
             defaultValue?: unknown;
         };
         MoleculeWrite: {
@@ -1424,7 +1433,7 @@ export interface components {
             dateModified: string;
             /** Format: date-time */
             datePublished: string | null;
-            /** @description The content tree: an array of nodes keyed by atom/molecule slugs. `null` when the version has no content. */
+            /** @description The content tree: an array of nodes keyed by atom/molecule slugs, each with the block's `title` (its name in Studio; missing on content saved before every write named its blocks). `null` when the version has no content. */
             content: {
                 [key: string]: unknown;
             }[] | null;
@@ -1647,7 +1656,7 @@ export interface components {
             /** @description Omit on create to derive a unique slug from the title (`-2`, `-3`, … on collision). Supplied, it is used as-is — a collision is a 409 `SLUG_CONFLICT`. */
             slug?: string;
             description?: string;
-            /** @description The content tree — an array of nodes shaped like the document type's preset template. On an edit it replaces the stored tree whole. */
+            /** @description The content tree — an array of nodes shaped like the document type's preset template (`{ uuid, key?, title?, atoms, children }`). A node's `title` is the block's name in Studio's outline: trimmed, at most 255 characters, and the molecule's title when omitted or blank, at every depth. On an edit it replaces the stored tree whole. */
             content?: {
                 [key: string]: unknown;
             }[];
@@ -1815,7 +1824,7 @@ export interface components {
             description?: string;
             /** @description The slug of a live term in the SAME taxonomy to nest under; `null` makes the term top-level; absent leaves the parent alone. Never the term itself. */
             parentSlug?: string | null;
-            /** @description The content tree. On an edit it replaces the stored tree whole. */
+            /** @description The content tree. A node without a `title` is named after its molecule, as on `DocumentWrite`. On an edit it replaces the stored tree whole. */
             content?: {
                 [key: string]: unknown;
             }[];
