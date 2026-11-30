@@ -7,6 +7,7 @@ Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag can
 Organization details on `orgToken()`, named blocks, Lucide icons, and wire types synced to API spec 1.17.0.
 
 - A content block in a document or term write takes an optional `title`, the block's name in Studio's outline: trimmed, at most 255 characters, and the molecule's title when omitted or blank. Reads return each block's `title`, which content saved before the API named every block can lack (spec 1.15.0)
+- **Fix:** a client with a `schema` reads and writes `title` on `blocks`. 0.5.0 and earlier left it out, so writing back blocks they had read reset every block's name to its molecule's title. When you rebuild a block to write it, copy its `title` as well as its `key`
 - `orgToken()` answers the token's organization as `org: { uuid, slug, title }`, as `whoami()` does (spec 1.16.0)
 - An `icon` field holds a Material Design Icons name (`mdi-star`) or, when its `fieldConfig.iconSet` is Lucide, a Lucide name (`lucide:star`). Typegen still maps it to `string`, so code that assumed the `mdi-` prefix must handle both (spec 1.17.0)
 

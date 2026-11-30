@@ -118,6 +118,7 @@ version?.blocks                 // the content tree, with molecule slugs
 - The schema belongs to one project. Used with any other, `documents()` and `terms()` throw `SCHEMA_PROJECT_MISMATCH` rather than send its uuids. That check costs one read of the project list per client.
 - `--status draft` generates from the working structure and needs a `read_write` token on a plan with API writes. The CLI refuses any other token after its `GET /v1/token` read, before reading any structure; the API would refuse it with a 403.
 - `taxonomyTerms` still takes term uuids.
+- A block's `title` is its name in Studio. When you write back a block you read, include its `title` and `key`: the API names a block without a title after its molecule.
 
 ### Media
 

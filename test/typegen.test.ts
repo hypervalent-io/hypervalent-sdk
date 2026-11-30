@@ -62,14 +62,15 @@ export async function ok() {
   for (const block of version?.blocks ?? []) {
     if (block.molecule === 'hero') {
       const value: number | null = block.atoms['number-field']
-      void value
+      const name: string | undefined = block.title
+      void [value, name]
     }
   }
   for await (const row of posts.iterate()) void row.rootAtoms['date-field']
   await posts.create({
     title: 'x',
     rootAtoms: { 'text-field': 'x', 'color-field': { token: 'primary' }, 'token-field': { token: 'corner-medium' }, 'number-field': 1, 'select-field': 'large', 'image-field': ['u'], 'tags': ['a'], 'spacing-field': { top: 1, bottom: { token: 'xl' } }, 'date-field': null },
-    blocks: [{ molecule: 'hero', atoms: { 'number-field': 1 }, children: [{ molecule: 'card', atoms: { 'text-field': 'x' } }, { molecule: 'hero' }] }]
+    blocks: [{ molecule: 'hero', title: 'Opening', atoms: { 'number-field': 1 }, children: [{ molecule: 'card', atoms: { 'text-field': 'x' } }, { molecule: 'hero' }] }]
   })
   await site.terms('topic').update('t', { rootAtoms: { 'text-field': 'x' } })
   await site.atoms.list()
@@ -205,7 +206,7 @@ function api(projects: { uuid: string, slug: string, title?: string }[] = [{ ...
       { uuid: atomUuid('token'), value: { token: '' }, locked: 0, required: 0 },
       { uuid: uuid(999), value: 'added since', locked: 0, required: 0 }
     ],
-    content: [{ uuid: uuid(21), key: 'k1', atoms: { 'number-field': 3 }, children: [{ uuid: uuid(888), key: 'k2', atoms: { a: 1 }, children: [] }] }]
+    content: [{ uuid: uuid(21), key: 'k1', title: 'Opening', atoms: { 'number-field': 3 }, children: [{ uuid: uuid(888), key: 'k2', atoms: { a: 1 }, children: [] }] }]
   }
   const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input))
@@ -235,7 +236,7 @@ describe('a client with a schema', () => {
     await typed(fetch).project().documents('post').create({
       title: 'x',
       rootAtoms: { 'text-field': 'Hi', 'tags': ['a'] },
-      blocks: [{ molecule: 'hero', atoms: { 'number-field': 2 }, key: 'keep', children: [{ molecule: 'card' }] }]
+      blocks: [{ molecule: 'hero', atoms: { 'number-field': 2 }, key: 'keep', title: 'Opening', children: [{ molecule: 'card' }] }]
     })
     expect(sent.at(-1)).toEqual({
       method: 'POST',
@@ -243,7 +244,7 @@ describe('a client with a schema', () => {
       body: {
         title: 'x',
         rootAtoms: { [atomUuid('text')]: 'Hi', [uuid(90)]: ['a'] },
-        content: [{ uuid: uuid(21), key: 'keep', atoms: { 'number-field': 2 }, children: [{ uuid: uuid(20), atoms: {}, children: [] }] }]
+        content: [{ uuid: uuid(21), key: 'keep', title: 'Opening', atoms: { 'number-field': 2 }, children: [{ uuid: uuid(20), atoms: {}, children: [] }] }]
       }
     })
   })
@@ -308,9 +309,11 @@ describe('a client with a schema', () => {
       molecule: 'hero',
       uuid: uuid(21),
       key: 'k1',
+      title: 'Opening',
       atoms: { 'number-field': 3 },
       children: [{ molecule: null, uuid: uuid(888), key: 'k2', atoms: { a: 1 }, children: [] }]
     }])
+    expect(version.blocks[0].children[0], 'a block saved without a name').not.toHaveProperty('title')
   })
 
   it('maps list, pages and iterate rows, and leaves a trash answer alone', async () => {

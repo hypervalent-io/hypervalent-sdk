@@ -89,12 +89,17 @@ export type ReadFields<Atoms> = { [K in keyof Atoms]: Atoms[K] | null }
 /** A field as a write takes it. Null clears it. */
 export type WriteFields<Atoms> = { [K in keyof Atoms]?: Atoms[K] | null }
 
-/** A molecule instance to write. `key` is minted by the API when omitted. */
+/**
+ * A molecule instance to write. `key` is minted by the API when omitted. `title` is the
+ * block's name in Studio: send back the one you read, because the API names a block
+ * without one after its molecule.
+ */
 export type WriteBlock<T extends SchemaTypes, Slug> = Slug extends keyof T['molecules'] ? {
   molecule: Slug
   atoms?: WriteFields<T['molecules'][Slug]['atoms']>
   children?: WriteBlock<T, T['molecules'][Slug]['blocks']>[]
   key?: string
+  title?: string
 } : never
 
 /** A node whose molecule the schema does not know: the content model moved on since it was generated. */
@@ -102,6 +107,8 @@ export interface UnknownBlock<T extends SchemaTypes> {
   molecule: null
   uuid: string
   key: string
+  /** The block's name in Studio. Content saved before the API named every block can lack it. */
+  title?: string
   atoms: Record<string, unknown>
   children: ReadBlock<T, keyof T['molecules']>[]
 }
@@ -110,6 +117,8 @@ export type ReadBlock<T extends SchemaTypes, Slug> = UnknownBlock<T> | (Slug ext
   molecule: Slug
   uuid: string
   key: string
+  /** The block's name in Studio. Content saved before the API named every block can lack it. */
+  title?: string
   atoms: ReadFields<T['molecules'][Slug]['atoms']>
   children: ReadBlock<T, T['molecules'][Slug]['blocks']>[]
 } : never)
@@ -208,7 +217,7 @@ function mapBlocks(schema: ProjectSchema, supports: readonly string[], blocks: u
   return blocks.map((block: unknown, index) => {
     const at = `${path}[${index}]`
     if (!isPlainObject(block)) {
-      errors[at] = 'Must be an object { molecule, atoms?, children?, key? }'
+      errors[at] = 'Must be an object { molecule, atoms?, children?, key?, title? }'
       return null
     }
     const slug = String(block.molecule)
@@ -230,6 +239,7 @@ function mapBlocks(schema: ProjectSchema, supports: readonly string[], blocks: u
       children: mapBlocks(schema, molecule.supports, block.children ?? [], `${at}.children`, errors)
     }
     if (block.key !== undefined) node.key = block.key
+    if (block.title !== undefined) node.title = block.title
     return node
   })
 }
@@ -274,6 +284,7 @@ function readFields(atoms: Record<string, AtomSchema>, values: Record<string, un
 interface WireNode {
   uuid?: string
   key?: string
+  title?: unknown
   atoms?: Record<string, unknown>
   children?: unknown
 }
@@ -286,6 +297,7 @@ function readBlocks(molecules: Map<string, [string, ContainerSchema]>, nodes: un
       molecule: found ? found[0] : null,
       uuid: node.uuid,
       key: node.key,
+      ...(typeof node.title === 'string' && { title: node.title }),
       atoms: found ? readFields(found[1].atoms, node.atoms ?? {}) : node.atoms ?? {},
       children: readBlocks(molecules, node.children)
     }
