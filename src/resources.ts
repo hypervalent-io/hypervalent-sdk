@@ -147,7 +147,7 @@ export interface ProjectResources {
 export interface ClientResources {
   /** `GET /v1/token`: the token, its organization and its public features. Read afresh on each call. */
   whoami(options?: CallOptions): Promise<Answer<'getTokenOrgless'>>
-  /** `GET /v1/orgs/:org/token`: `whoami` without the organization, which the path already names. */
+  /** `GET /v1/orgs/:org/token`: the same answer as `whoami`, for the client's organization. */
   orgToken(options?: CallOptions): Promise<Answer<'getToken'>>
   projects: Paged<'listProjects', Schemas['Project']>
   /** Omit the slug on a project-narrowed token. On any other token the first call then throws `PROJECT_REQUIRED`. */

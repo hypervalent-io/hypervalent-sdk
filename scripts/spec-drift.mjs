@@ -14,7 +14,11 @@ let body
 let live
 try {
   const response = await fetch(SPEC_URL, { signal: AbortSignal.timeout(30_000) })
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  if (!response.ok) {
+    // Cloudflare sets cf-mitigated when it refused the request itself, so the site never saw it.
+    const mitigated = response.headers.get('cf-mitigated')
+    throw new Error(`HTTP ${response.status}${mitigated ? ` (Cloudflare: ${mitigated})` : ''}`)
+  }
   body = await response.text()
   live = JSON.parse(body)
   // Valid JSON is not enough: --write would replace the vendored spec with it.

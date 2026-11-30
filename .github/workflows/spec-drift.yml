@@ -20,4 +20,8 @@ jobs:
         with:
           node-version: 22
       # Dependency-free on purpose: this job only reads the spec and compares it.
+      # The same deployment as docs.hypervalent.io, on its Cloudflare Pages hostname. GitHub's
+      # runners get a 403 from the custom domain, whose zone filters bots.
       - run: npm run spec:drift
+        env:
+          HYPERVALENT_SPEC_URL: https://hypervalent-docs.pages.dev/openapi.json
