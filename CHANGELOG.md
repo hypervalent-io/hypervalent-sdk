@@ -1,6 +1,6 @@
 # Changelog
 
-Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version may break the client's API.
+Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version may break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
 ## 0.6.0
 

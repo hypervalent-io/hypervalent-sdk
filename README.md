@@ -2,7 +2,7 @@
 
 TypeScript client for the Hypervalent public API. Node 22+, modern browsers, Cloudflare Workers, Deno and Bun, with zero runtime dependencies.
 
-> **Status: early.** The package covers every public API operation and webhook verification. It's on npm with provenance: `npm install --save-exact @hypervalent-io/sdk`. Until 1.0, a minor release can break the API, so pin the version.
+> **Status: early.** The package covers every public API operation and webhook verification. It's on npm with provenance: `npm install --save-exact @hypervalent-io/sdk`. Until 1.0, a minor release can break the API, so pin the version. [Versioning](#versioning) says what changes at 1.0.
 
 ## Usage
 
@@ -200,6 +200,51 @@ export default {
 | `INVALID_PAYLOAD` | The signature is right, but the body is not a UTF-8 JSON object |
 
 The timestamp bounds replay rather than ending it: each attempt is signed afresh, and a retry keeps its `id`, so dedupe on `event.id` if a handler must run once. During a secret rotation, the next attempt is signed with the new secret. A wrong argument, such as an empty secret, is a `TypeError`.
+
+## Versioning
+
+**From 1.0.0, the SDK follows [semantic versioning](https://semver.org) as described here.** Before 1.0.0, a minor release can break anything, so install an exact version. [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each release.
+
+| Release | Can contain |
+|---|---|
+| **Major** | A breaking change, as defined below |
+| **Minor** | New features, deprecations, and type changes that can stop your code compiling, as described under [Types](#types) |
+| **Patch** | Fixes. They don't intentionally stop correct code compiling |
+
+### What counts as breaking
+
+- Removing or renaming a documented export, method, option, `typegen` flag or SDK error code, or making an optional argument required
+- Changing a documented default, such as `timeoutMs`, or a documented behavior, such as which requests are retried
+- Dropping a supported runtime, or raising the minimum Node version
+- Rejecting a schema file that an earlier release of the same major generated. A newer release can generate a different file, and an older release may not accept it
+
+A fix that makes the SDK match its documentation isn't breaking, even if your code relied on the bug. A security fix can change documented behavior in any release when there's no compatible fix. The changelog will say so.
+
+These aren't covered: anything not documented here or exported from `@hypervalent-io/sdk` or `@hypervalent-io/sdk/webhooks`, error `message` text, the exact retry delays, and the text `typegen` prints.
+
+### Types
+
+**Types follow the API, so a minor release can stop your code compiling even when it still runs.** For example, a field type can accept a new kind of value, or a type can be corrected to match what the API already sends. A minor release can also:
+
+- Add members to an exported interface or union, which can affect a hand-written mock or an exhaustive `switch`
+- Change the types `typegen` generates
+- Need a newer version of TypeScript
+
+The changelog lists type changes known to stop code compiling. Removing or renaming a type exported by name still needs a major release. The contents of `components`, `operations` and `paths` are generated from the API spec and can change in a minor release.
+
+### API changes
+
+**Pinning the SDK doesn't pin the API.** Responses come from the live API, so changes there can reach any SDK version. Allow for fields, enum values, field types and error codes you don't recognize. `SPEC_VERSION` is the API spec version your SDK's types were generated from.
+
+Every 1.x release uses the API's `/v1`. Moving the client to a new API version needs a major release.
+
+### Deprecations
+
+When we can, we mark something `@deprecated` in a minor release, with its replacement, before a major release removes it.
+
+### Choosing a version range
+
+From 1.0.0, `^1.0.0` is safe for code that only needs to keep running. If a type error would block your build, commit your lockfile or pin an exact version, and read the changelog before you upgrade.
 
 ## Development
 
