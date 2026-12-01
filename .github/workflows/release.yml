@@ -51,7 +51,8 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Covers the 15-minute wait for npm below.
+    timeout-minutes: 25
     permissions:
       contents: read
       id-token: write
@@ -69,17 +70,26 @@ jobs:
         env:
           TARBALL: ${{ needs.build.outputs.tarball }}
         run: npm publish "./$TARBALL" --access public --provenance
-      # npm can take a moment to serve a new version, so this waits for it.
+      # npm processes a new version after accepting it: 0.6.0 took 6 minutes to
+      # appear. Each request is bounded, so a hung one cannot outlast the job.
       - name: Confirm the provenance attestation
+        env:
+          WAIT_SECONDS: 900
+          INTERVAL_SECONDS: 15
         run: |
           version="${GITHUB_REF_NAME#v}"
-          for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            attestation="$(npm view "@hypervalent-io/sdk@$version" dist.attestations.provenance.predicateType || true)"
+          deadline=$((SECONDS + WAIT_SECONDS))
+          while true; do
+            attestation="$(npm view "@hypervalent-io/sdk@$version" dist.attestations.provenance.predicateType --prefer-online --fetch-timeout=30000 --fetch-retries=0 || true)"
             if [ -n "$attestation" ]; then
               echo "$version has provenance: $attestation"
               exit 0
             fi
-            sleep 15
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              break
+            fi
+            echo "$version is not on npm with provenance yet; checking again in ${INTERVAL_SECONDS}s"
+            sleep "$INTERVAL_SECONDS"
           done
-          echo "::error::$version has no provenance attestation on npm"
+          echo "::error::The Publish step succeeded, but npm shows no provenance for $version after $((WAIT_SECONDS / 60)) minutes. npm may still be processing it. Do not re-run this job before checking npm: a re-run tries to publish $version again."
           exit 1
