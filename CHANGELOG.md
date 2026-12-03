@@ -1,6 +1,14 @@
 # Changelog
 
-Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version may break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
+Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
+
+## 1.0.0
+
+The first stable release. The client is the same as 0.6.0, with wire types still synced to API spec 1.17.0.
+
+- From this release, the SDK follows the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning): a major release for a breaking change, and a minor release for new features and for type changes that follow the API. Every 1.x release uses the API's `/v1`
+- You no longer need to pin an exact version: `^1.0.0` is safe for code that only needs to keep running. If a type error would block your build, commit your lockfile or pin the version
+- Upgrading from 0.6.0 needs no code changes
 
 ## 0.6.0
 
