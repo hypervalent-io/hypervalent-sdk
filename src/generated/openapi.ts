@@ -126,7 +126,7 @@ export interface paths {
         put?: never;
         /**
          * Edit design tokens
-         * @description Edit up to 200 EXISTING tokens by slug in one transaction — tokens are never created or trashed through the API. `schemeValues` keys replace the stored ones and the rest are kept: a color role is keyed by scheme slug (hex values), a palette by tone, every other type by `default` — a CSS string, a typography composite (merged by property; `fontFamily` names a font-family set), or a component's `{ ref: '<group>.<token>' }` / `{ value }`. A color edit stamps `valueSource: manual` so regeneration keeps it; `valueSource: generated` hands the color back to the generator and regenerates. `status` moves a token between `draft` and `published` (publishing a component's tokens adds it to the export). Every problem is reported at once as 422 with `issues`; nothing is written until all pass.
+         * @description Edit existing tokens by slug (`tokens`), and add (`create`) or remove (`trash`) font-family sets, up to 200 entries in one transaction. Font-family sets are the only tokens a project adds or removes itself; every other token is seeded or generated and only edited, and a set a typography role or component token still names is never trashed. A font-family set's `title` can be edited; no other token's can. `schemeValues` keys replace the stored ones and the rest are kept: a color role is keyed by scheme slug (hex values), a palette by tone, every other type by `default` — a CSS string, a typography composite (merged by property; `fontFamily` names a font-family set), or a component's `{ ref: '<group>.<token>' }` / `{ value }`. A color edit stamps `valueSource: manual` so regeneration keeps it; `valueSource: generated` hands the color back to the generator and regenerates. `status` moves a token between `draft` and `published` (publishing a component's tokens adds it to the export). Every problem is reported at once as 422 with `issues`; nothing is written until all pass.
          */
         post: operations["updateDesignTokens"];
         delete?: never;
@@ -1291,8 +1291,9 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
+        /** @description At least one of `tokens`, `create` and `trash`, at most 200 entries in all. The batch is one change: a typography role may name a set created in the same call, and a set may be trashed when the same call points its last roles elsewhere. */
         DesignTokenEdits: {
-            tokens: {
+            tokens?: {
                 /** @description An existing token of this project. */
                 slug: string;
                 /** @description Merged into the stored map: scheme slug → hex (color roles), tone → hex (palettes), or `default` → the value (every other type). */
@@ -1306,7 +1307,29 @@ export interface components {
                  * @enum {string}
                  */
                 valueSource?: "generated" | "manual";
+                /** @description Font-family sets only: the set's name. */
+                title?: string;
             }[];
+            /** @description New font-family sets — the only design tokens a project adds itself. No other type can be created. */
+            create?: {
+                /** @enum {string} */
+                designTokenType: "font-family";
+                /** @description The set's name, e.g. `Mono`. */
+                title: string;
+                /** @description Optional. Defaults to the slugified title, with `-2`, `-3`… when taken. A slug you name must be free. The set exports as `--md-sys-font-family-<slug>`. */
+                slug?: string;
+                schemeValues: {
+                    /** @description The CSS font stack, e.g. `"JetBrains Mono", ui-monospace, monospace`. */
+                    default: string;
+                };
+                /**
+                 * @default published
+                 * @enum {string}
+                 */
+                status?: "draft" | "published";
+            }[];
+            /** @description Slugs of font-family sets to remove. A set a typography role or a component token still names is refused (422); point those at another set first, in this call or an earlier one. No other type can be trashed. */
+            trash?: string[];
         };
         DesignTokenEditResult: {
             /** @description The changed tokens as stored now. */
@@ -1325,8 +1348,23 @@ export interface components {
             } & {
                 [key: string]: unknown;
             })[];
+            /** @description The font-family sets the call created, as stored. */
+            created: ({
+                slug?: string;
+                title?: string;
+                designTokenType?: string;
+                /** @enum {string} */
+                status?: "draft" | "published";
+                schemeValues?: {
+                    [key: string]: unknown;
+                };
+            } & {
+                [key: string]: unknown;
+            })[];
+            /** @description The slugs of the font-family sets the call trashed. */
+            trashed: string[];
             updated: number;
-            /** @description Entries that matched what was stored. */
+            /** @description Entries in `tokens` that matched what was stored. */
             unchanged: number;
             /** @description Present when a color was handed back to the generator. */
             regenerated?: {
