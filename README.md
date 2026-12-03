@@ -2,7 +2,7 @@
 
 TypeScript client for the Hypervalent public API. Node 22+, modern browsers, Cloudflare Workers, Deno and Bun, with zero runtime dependencies.
 
-> **Status: early.** The package covers every public API operation and webhook verification. It's on npm with provenance: `npm install --save-exact @hypervalent-io/sdk`. Until 1.0, a minor release can break the API, so pin the version. [Versioning](#versioning) says what changes at 1.0.
+> **Status: stable.** The package covers every public API operation and webhook verification. It's on npm with provenance: `npm install @hypervalent-io/sdk`. Releases follow semantic versioning, as [Versioning](#versioning) describes.
 
 ## Usage
 
@@ -203,7 +203,7 @@ The timestamp bounds replay rather than ending it: each attempt is signed afresh
 
 ## Versioning
 
-**From 1.0.0, the SDK follows [semantic versioning](https://semver.org) as described here.** Before 1.0.0, a minor release can break anything, so install an exact version. [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each release.
+**From 1.0.0, the SDK follows [semantic versioning](https://semver.org) as described here.** Before 1.0.0, a minor release could break anything. [`CHANGELOG.md`](CHANGELOG.md) lists what changed in each release.
 
 | Release | Can contain |
 |---|---|
@@ -244,7 +244,7 @@ When we can, we mark something `@deprecated` in a minor release, with its replac
 
 ### Choosing a version range
 
-From 1.0.0, `^1.0.0` is safe for code that only needs to keep running. If a type error would block your build, commit your lockfile or pin an exact version, and read the changelog before you upgrade.
+`^1.0.0` is safe for code that only needs to keep running. If a type error would block your build, commit your lockfile or pin an exact version, and read the changelog before you upgrade.
 
 ## Development
 
