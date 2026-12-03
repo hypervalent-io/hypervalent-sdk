@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Hypervalent Public API",
-    "version": "1.17.0",
+    "version": "1.18.0",
     "summary": "The token-authenticated content delivery and authoring API behind Hypervalent Studio.",
     "description": "Every route lives under `/orgs/{org_id}/projects/{projectSlug}/…` — the project is a **required path segment**, never a query\nparameter — except the two org-level discovery reads (`/token`, `/projects`). Authenticate with an organization API token\n(`atk_…`) in `Authorization: Bearer` or `X-API-Key`. Bodies are JSON with camelCase keys. Read responses for organizations\nwithout the `removeBranding` entitlement carry a `poweredBy` string.\n\nThis document is generated from the server's route table and token allow-list; the schemas are hand-authored beside\nthe shapers they describe. See https://docs.hypervalent.io/api/ for the guide.",
     "contact": {
@@ -1413,7 +1413,7 @@
         ],
         "operationId": "updateDesignTokens",
         "summary": "Edit design tokens",
-        "description": "Edit up to 200 EXISTING tokens by slug in one transaction — tokens are never created or trashed through the API. `schemeValues` keys replace the stored ones and the rest are kept: a color role is keyed by scheme slug (hex values), a palette by tone, every other type by `default` — a CSS string, a typography composite (merged by property; `fontFamily` names a font-family set), or a component's `{ ref: '<group>.<token>' }` / `{ value }`. A color edit stamps `valueSource: manual` so regeneration keeps it; `valueSource: generated` hands the color back to the generator and regenerates. `status` moves a token between `draft` and `published` (publishing a component's tokens adds it to the export). Every problem is reported at once as 422 with `issues`; nothing is written until all pass.",
+        "description": "Edit existing tokens by slug (`tokens`), and add (`create`) or remove (`trash`) font-family sets, up to 200 entries in one transaction. Font-family sets are the only tokens a project adds or removes itself; every other token is seeded or generated and only edited, and a set a typography role or component token still names is never trashed. A font-family set's `title` can be edited; no other token's can. `schemeValues` keys replace the stored ones and the rest are kept: a color role is keyed by scheme slug (hex values), a palette by tone, every other type by `default` — a CSS string, a typography composite (merged by property; `fontFamily` names a font-family set), or a component's `{ ref: '<group>.<token>' }` / `{ value }`. A color edit stamps `valueSource: manual` so regeneration keeps it; `valueSource: generated` hands the color back to the generator and regenerates. `status` moves a token between `draft` and `published` (publishing a component's tokens adds it to the export). Every problem is reported at once as 422 with `issues`; nothing is written until all pass.",
         "parameters": [
           {
             "name": "org_id",
@@ -9426,13 +9426,10 @@
       },
       "DesignTokenEdits": {
         "type": "object",
-        "required": [
-          "tokens"
-        ],
+        "description": "At least one of `tokens`, `create` and `trash`, at most 200 entries in all. The batch is one change: a typography role may name a set created in the same call, and a set may be trashed when the same call points its last roles elsewhere.",
         "properties": {
           "tokens": {
             "type": "array",
-            "minItems": 1,
             "maxItems": 200,
             "items": {
               "type": "object",
@@ -9463,9 +9460,76 @@
                     "manual"
                   ],
                   "description": "Color tokens only. `generated` regenerates the color from the theme."
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 255,
+                  "description": "Font-family sets only: the set's name."
                 }
               },
               "additionalProperties": false
+            }
+          },
+          "create": {
+            "type": "array",
+            "maxItems": 200,
+            "description": "New font-family sets — the only design tokens a project adds itself. No other type can be created.",
+            "items": {
+              "type": "object",
+              "required": [
+                "designTokenType",
+                "title",
+                "schemeValues"
+              ],
+              "properties": {
+                "designTokenType": {
+                  "type": "string",
+                  "enum": [
+                    "font-family"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 255,
+                  "description": "The set's name, e.g. `Mono`."
+                },
+                "slug": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+                  "description": "Optional. Defaults to the slugified title, with `-2`, `-3`… when taken. A slug you name must be free. The set exports as `--md-sys-font-family-<slug>`."
+                },
+                "schemeValues": {
+                  "type": "object",
+                  "required": [
+                    "default"
+                  ],
+                  "properties": {
+                    "default": {
+                      "type": "string",
+                      "description": "The CSS font stack, e.g. `\"JetBrains Mono\", ui-monospace, monospace`."
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "published"
+                  ],
+                  "default": "published"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "trash": {
+            "type": "array",
+            "maxItems": 200,
+            "description": "Slugs of font-family sets to remove. A set a typography role or a component token still names is refused (422); point those at another set first, in this call or an earlier one. No other type can be trashed.",
+            "items": {
+              "type": "string"
             }
           }
         },
@@ -9475,6 +9539,8 @@
         "type": "object",
         "required": [
           "tokens",
+          "created",
+          "trashed",
           "updated",
           "unchanged"
         ],
@@ -9519,12 +9585,49 @@
               "additionalProperties": true
             }
           },
+          "created": {
+            "type": "array",
+            "description": "The font-family sets the call created, as stored.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "designTokenType": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "published"
+                  ]
+                },
+                "schemeValues": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "trashed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The slugs of the font-family sets the call trashed."
+          },
           "updated": {
             "type": "integer"
           },
           "unchanged": {
             "type": "integer",
-            "description": "Entries that matched what was stored."
+            "description": "Entries in `tokens` that matched what was stored."
           },
           "regenerated": {
             "type": "object",
