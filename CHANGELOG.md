@@ -2,6 +2,15 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.1.0
+
+Font family sets through `designTokens.update()`, and wire types synced to API spec 1.18.0.
+
+- `designTokens.update()` can add, rename and remove font family sets, as Studio's Typography does. `create` takes new sets (`designTokenType: 'font-family'`, `title`, `schemeValues.default` for the font stack, and an optional `slug` and `status`). `trash` takes set slugs, and a `title` on a `tokens` entry renames a set. One call can add a set and point typography roles at it. A set that a typography role or component token still uses is refused with 422 `VALIDATION_ERROR` (spec 1.18.0)
+- `tokens` is now optional, but a call must carry at least one entry across `tokens`, `create` and `trash`
+- **Type change:** the update's answer now always has `created` and `trashed`. A hand-written mock of that answer needs both fields to compile
+- Needs API v0.8.10 or later, which is live
+
 ## 1.0.0
 
 The first stable release. The client is the same as 0.6.0, with wire types still synced to API spec 1.17.0.
