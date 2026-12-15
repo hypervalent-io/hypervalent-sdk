@@ -59,6 +59,9 @@ export const OPERATION_METHODS = {
   updateDesignTheme: ['designTokens.updateTheme'],
   getDesignTokensCss: ['designTokens.css'],
   getDesignTokensW3C: ['designTokens.w3c'],
+  // The pinned release URLs (spec 1.20.0) have no client method yet.
+  getDesignTokensCssRelease: [],
+  getDesignTokensW3CRelease: [],
 
   listLibrary: ['library.list'],
   planLibraryInsert: ['library.plan'],
@@ -66,5 +69,9 @@ export const OPERATION_METHODS = {
 
   listMedia: ['media.list', 'media.pages', 'media.iterate'],
   getMedia: ['media.get'],
-  uploadMedia: ['media.upload', 'media.uploadFromUrl']
+  uploadMedia: ['media.upload', 'media.uploadFromUrl'],
+
+  // The site preview read (spec 1.21.0) takes a Studio preview token
+  // (`hvp_…`), not the client's `atk_` token, so it has no client method.
+  getPreview: []
 } as const satisfies Record<OperationId, readonly string[]>
