@@ -2,6 +2,17 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.2.0
+
+Palette-tone links on colour tokens, and wire types synced to API spec 1.22.0. Every type change adds an optional field or parameter, so code that compiles against 1.1.0 still compiles.
+
+- A colour token can carry `schemeRefs`: per scheme, the palette tone (`{ palette, tone }`) the colour follows, as set in Studio's colour editor. It is on design tokens and on the answer of `designTokens.update()`. `schemeValues` still holds every scheme's resolved hex
+- `designTokens.update()` can send a palette tone `{ palette: 'primary', tone: 30 }` as a colour role's scheme value to link it, or a hex to unlink it. A tone needs the project's saved theme (422 otherwise) (spec 1.22.0)
+- Font family set tokens carry the optional `fontUrls` list (each `url`, with an optional `weight` and `style`)
+- The design-token CSS read takes an optional `status` query (`published` or `draft`)
+- The types describe the pinned design-token release URLs (`design-tokens@<ref>.css` / `.tokens.json`, spec 1.20.0) and the site preview read (`GET /v1/preview`, spec 1.21.0). Neither has a client method: the preview read takes a Studio preview token, not an API token
+- Needs API v0.10.2 or later, which is live
+
 ## 1.1.0
 
 Font family sets through `designTokens.update()`, and wire types synced to API spec 1.18.0.
