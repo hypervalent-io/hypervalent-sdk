@@ -164,7 +164,7 @@ export interface paths {
         };
         /**
          * W3C tokens.json export
-         * @description The published tokens in the W3C Design Tokens JSON format. Each color role's `$value` is the `light-standard` scheme's, and every scheme's value is in its `$extensions["com.atomic-cms.modes"]`. A font-family set that has web font URLs carries them in `$extensions["com.atomic-cms.font-urls"]`. Pass `scheme` for one scheme's values as plain `$value`s, the one-file-per-mode form Figma's variable import and Tokens Studio themes read. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers `{ "error": "Not found" }`, and an unknown `scheme` a 400 `VALIDATION_ERROR`. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`.
+         * @description The published tokens in the W3C Design Tokens JSON format. Each color role's `$value` is the `light-standard` scheme's, and every scheme's value is in its `$extensions["com.atomic-cms.modes"]`. A font-family set that has web font URLs carries them in `$extensions["com.atomic-cms.font-urls"]`. A color role with schemes linked to a palette tone carries the links, scheme slug → `{ palette, tone }`, in `$extensions["com.atomic-cms.palette-tones"]`; its values are the resolved hex either way. Pass `scheme` for one scheme's values as plain `$value`s, the one-file-per-mode form Figma's variable import and Tokens Studio themes read. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers `{ "error": "Not found" }`, and an unknown `scheme` a 400 `VALIDATION_ERROR`. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`.
          */
         get: operations["getDesignTokensW3C"];
         put?: never;
@@ -1344,6 +1344,14 @@ export interface components {
             schemeValuesRaw: {
                 [key: string]: unknown;
             };
+            /** @description Color roles only: the schemes whose value is a tone of a reference palette, scheme slug → `{ palette, tone }`. The tone follows the theme: regenerating resolves it again. `schemeValues` always holds the resolved hex; `{}` when no scheme is linked. */
+            schemeRefs?: {
+                [key: string]: {
+                    /** @enum {string} */
+                    palette: "primary" | "secondary" | "tertiary" | "neutral" | "neutral-variant" | "error";
+                    tone: number;
+                };
+            };
             /** @description Font-family sets only: the web font URLs the CSS export loads for the set. Absent on every other token type. */
             fontUrls?: {
                 /** @description An `https://` URL. A stylesheet (e.g. a Google Fonts `css2` URL) is loaded with `@import`; a font file (`.woff2`, `.woff`, `.ttf`, `.otf`) gets an `@font-face` rule with `font-display: swap`, declared under the first family of the set's stack. */
@@ -1368,7 +1376,7 @@ export interface components {
             tokens?: {
                 /** @description An existing token of this project. */
                 slug: string;
-                /** @description Merged into the stored map: scheme slug → hex (color roles), tone → hex (palettes), or `default` → the value (every other type). */
+                /** @description Merged into the stored map: scheme slug → hex or a palette tone `{ "palette": "primary", "tone": 30 }` (color roles), tone → hex (palettes), or `default` → the value (every other type). A palette tone (any whole tone 0–100 of `primary`, `secondary`, `tertiary`, `neutral`, `neutral-variant` or `error`) is stored as its hex and stays linked: changing the theme resolves it again. A hex unlinks its scheme. */
                 schemeValues?: {
                     [key: string]: unknown;
                 };
@@ -1440,6 +1448,14 @@ export interface components {
                 valueSource?: "generated" | "manual";
                 schemeValues?: {
                     [key: string]: unknown;
+                };
+                /** @description Color roles only: the schemes whose value is a tone of a reference palette, scheme slug → `{ palette, tone }`. The tone follows the theme: regenerating resolves it again. `schemeValues` always holds the resolved hex; `{}` when no scheme is linked. */
+                schemeRefs?: {
+                    [key: string]: {
+                        /** @enum {string} */
+                        palette: "primary" | "secondary" | "tertiary" | "neutral" | "neutral-variant" | "error";
+                        tone: number;
+                    };
                 };
                 /** @description A font-family set's web font URLs. */
                 fontUrls?: {
