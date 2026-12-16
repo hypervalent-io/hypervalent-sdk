@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Hypervalent Public API",
-    "version": "1.21.0",
+    "version": "1.22.0",
     "summary": "The token-authenticated content delivery and authoring API behind Hypervalent Studio.",
     "description": "Every route lives under `/orgs/{org_id}/projects/{projectSlug}/…` — the project is a **required path segment**, never a query\nparameter — except the two org-level discovery reads (`/token`, `/projects`). Authenticate with an organization API token\n(`atk_…`) in `Authorization: Bearer` or `X-API-Key`. Bodies are JSON with camelCase keys. Read responses for organizations\nwithout the `removeBranding` entitlement carry a `poweredBy` string. `GET /preview` is the exception: it takes only a\nStudio preview token (`hvp_…`).\n\nThis document is generated from the server's route table and token allow-list; the schemas are hand-authored beside\nthe shapers they describe. See https://docs.hypervalent.io/api/ for the guide.",
     "contact": {
@@ -1729,7 +1729,7 @@
         ],
         "operationId": "getDesignTokensW3C",
         "summary": "W3C tokens.json export",
-        "description": "The published tokens in the W3C Design Tokens JSON format. Each color role's `$value` is the `light-standard` scheme's, and every scheme's value is in its `$extensions[\"com.atomic-cms.modes\"]`. A font-family set that has web font URLs carries them in `$extensions[\"com.atomic-cms.font-urls\"]`. Pass `scheme` for one scheme's values as plain `$value`s, the one-file-per-mode form Figma's variable import and Tokens Studio themes read. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers `{ \"error\": \"Not found\" }`, and an unknown `scheme` a 400 `VALIDATION_ERROR`. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`.",
+        "description": "The published tokens in the W3C Design Tokens JSON format. Each color role's `$value` is the `light-standard` scheme's, and every scheme's value is in its `$extensions[\"com.atomic-cms.modes\"]`. A font-family set that has web font URLs carries them in `$extensions[\"com.atomic-cms.font-urls\"]`. A color role with schemes linked to a palette tone carries the links, scheme slug → `{ palette, tone }`, in `$extensions[\"com.atomic-cms.palette-tones\"]`; its values are the resolved hex either way. Pass `scheme` for one scheme's values as plain `$value`s, the one-file-per-mode form Figma's variable import and Tokens Studio themes read. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers `{ \"error\": \"Not found\" }`, and an unknown `scheme` a 400 `VALIDATION_ERROR`. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`.",
         "parameters": [
           {
             "name": "org_id",
@@ -9907,6 +9907,36 @@
             "type": "object",
             "additionalProperties": true
           },
+          "schemeRefs": {
+            "type": "object",
+            "description": "Color roles only: the schemes whose value is a tone of a reference palette, scheme slug → `{ palette, tone }`. The tone follows the theme: regenerating resolves it again. `schemeValues` always holds the resolved hex; `{}` when no scheme is linked.",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "palette",
+                "tone"
+              ],
+              "properties": {
+                "palette": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary",
+                    "tertiary",
+                    "neutral",
+                    "neutral-variant",
+                    "error"
+                  ]
+                },
+                "tone": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              },
+              "additionalProperties": false
+            }
+          },
           "fontUrls": {
             "type": "array",
             "maxItems": 12,
@@ -9969,7 +9999,7 @@
                 "schemeValues": {
                   "type": "object",
                   "additionalProperties": true,
-                  "description": "Merged into the stored map: scheme slug → hex (color roles), tone → hex (palettes), or `default` → the value (every other type)."
+                  "description": "Merged into the stored map: scheme slug → hex or a palette tone `{ \"palette\": \"primary\", \"tone\": 30 }` (color roles), tone → hex (palettes), or `default` → the value (every other type). A palette tone (any whole tone 0–100 of `primary`, `secondary`, `tertiary`, `neutral`, `neutral-variant` or `error`) is stored as its hex and stays linked: changing the theme resolves it again. A hex unlinks its scheme."
                 },
                 "status": {
                   "type": "string",
@@ -10167,6 +10197,36 @@
                 "schemeValues": {
                   "type": "object",
                   "additionalProperties": true
+                },
+                "schemeRefs": {
+                  "type": "object",
+                  "description": "Color roles only: the schemes whose value is a tone of a reference palette, scheme slug → `{ palette, tone }`. The tone follows the theme: regenerating resolves it again. `schemeValues` always holds the resolved hex; `{}` when no scheme is linked.",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": [
+                      "palette",
+                      "tone"
+                    ],
+                    "properties": {
+                      "palette": {
+                        "type": "string",
+                        "enum": [
+                          "primary",
+                          "secondary",
+                          "tertiary",
+                          "neutral",
+                          "neutral-variant",
+                          "error"
+                        ]
+                      },
+                      "tone": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "additionalProperties": false
+                  }
                 },
                 "fontUrls": {
                   "type": "array",
