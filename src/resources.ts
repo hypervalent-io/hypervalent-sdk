@@ -125,7 +125,10 @@ export interface ProjectResources {
   }
   library: {
     list(options?: CallOptions): Promise<Answer<'listLibrary'>>
-    /** A dry run of `insert`. Writes nothing. */
+    /**
+     * A dry run of `insert`. Writes nothing. A `doctype` item with `taxonomies: false` plans the
+     * same insert as `insert` would make: without its taxonomies.
+     */
     plan(items: readonly Schemas['LibraryItemRef'][], options?: CallOptions): Promise<Answer<'planLibraryInsert'>>
     insert(items: readonly Schemas['LibraryItemRef'][], options?: CallOptions): Promise<Answer<'insertLibraryItems'>>
   }
@@ -183,6 +186,14 @@ async function send<T>(request: RequestFn, method: HttpMethod, path: string, opt
   if (signal) transport.signal = signal
   if (timeoutMs !== undefined) transport.timeoutMs = timeoutMs
   return (await request<T>(method, path, transport)).body
+}
+
+/**
+ * One `items` pair of `GET …/library/plan`: `kind:slug`, plus `:no-taxonomies` for a document type
+ * whose item leaves its taxonomies out (the query form of `taxonomies: false`).
+ */
+function libraryPair({ kind, slug, taxonomies }: Schemas['LibraryItemRef']): string {
+  return kind === 'doctype' && taxonomies === false ? `${kind}:${slug}:no-taxonomies` : `${kind}:${slug}`
 }
 
 function paged<Op extends keyof operations, Row extends { uuid: string }>(
@@ -291,7 +302,7 @@ function projectResources(request: RequestFn, projectSlug: ProjectSlugFn): Proje
     },
     library: {
       list: options => get(() => '/library', options),
-      plan: (items, options) => get(() => '/library/plan', { ...options, items: items.map(({ kind, slug }) => `${kind}:${slug}`).join(',') } as CallOptions),
+      plan: (items, options) => get(() => '/library/plan', { ...options, items: items.map(libraryPair).join(',') } as CallOptions),
       insert: (items, options) => post(() => '/library/insert', { items }, options)
     },
     media: {

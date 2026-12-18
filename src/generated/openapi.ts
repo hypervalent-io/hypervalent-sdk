@@ -379,8 +379,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List the atom & molecule library
-         * @description The platform's catalogue of ready-made atoms and molecules, which any project can insert. It is the same for every project and says nothing about what a project already holds: compare slugs with `/atoms` and `/molecules`, or call `/library/plan`. Strings are `en-US`.
+         * List the library
+         * @description The platform's catalogue of ready-made atoms, molecules, document types and taxonomies, which any project can insert. It is the same for every project and says nothing about what a project already holds: compare slugs with `/atoms`, `/molecules`, `/doctypes` and `/taxonomies`, or call `/library/plan`. Strings are `en-US`.
          */
         get: operations["listLibrary"];
         put?: never;
@@ -402,7 +402,7 @@ export interface paths {
         put?: never;
         /**
          * Insert library items
-         * @description Insert items and their whole dependency closure in one all-or-nothing transaction. **Inserted rows are published immediately**, so they can be bound at once. A slug the project already has is reused and never overwritten; a matching draft is published in place. Calling it again changes nothing. Unknown items are 404 `LIBRARY_ITEM_NOT_FOUND`, a malformed list 400 `LIBRARY_ITEMS_INVALID`.
+         * @description Insert items and their whole dependency closure in one all-or-nothing transaction. A document type brings its root atoms, its blocks and, unless its item says `taxonomies: false`, its taxonomies with their starter terms. **Inserted rows are published immediately**, so they can be bound at once. A slug the project already has is reused and never overwritten; a matching draft is published in place. Calling it again changes nothing. Document types and taxonomies count against the plan's limits: one over the limit is 403 `LIMIT_EXCEEDED` and nothing is written. Unknown items are 404 `LIBRARY_ITEM_NOT_FOUND`, a malformed list 400 `LIBRARY_ITEMS_INVALID`.
          */
         post: operations["insertLibraryItems"];
         delete?: never;
@@ -420,7 +420,7 @@ export interface paths {
         };
         /**
          * Plan a library insert
-         * @description A dry run of `POST …/library/insert` against this project; writes nothing. Lists every row of the dependency closure with what the insert would do to it: `add`, `reuse` (the slug exists and the project's definition wins) or `publish` (the slug exists as a draft and would be published in place). A `publish` row has no `uuid` unless the token can read drafts. Unknown items are 404 `LIBRARY_ITEM_NOT_FOUND`, a malformed list 400 `LIBRARY_ITEMS_INVALID`.
+         * @description A dry run of `POST …/library/insert` against this project; writes nothing. Lists every row of the dependency closure with what the insert would do to it: `add`, `reuse` (the slug exists and the project's definition wins) or `publish` (the slug exists as a draft and would be published in place). A `publish` row has no `uuid` unless the token can read drafts. `conflicts` names reused items of another shape, and `limits` says whether the document types and taxonomies it adds fit the plan; the insert refuses one that does not. Unknown items are 404 `LIBRARY_ITEM_NOT_FOUND`, a malformed list 400 `LIBRARY_ITEMS_INVALID`.
          */
         get: operations["planLibraryInsert"];
         put?: never;
@@ -971,19 +971,74 @@ export interface components {
             group: string;
             groupTitle: string;
             /** @description The atoms it binds, in editor order. */
-            atoms: (components["schemas"]["LibraryAtom"] & {
-                required: boolean;
-                locked: boolean;
-            })[];
+            atoms: components["schemas"]["LibraryBoundAtom"][];
             /** @description Slugs of the molecules that may nest inside it. */
             supports: string[];
             /** @description The full closure an insert brings in, minus the molecule itself. */
             dependencies: components["schemas"]["LibraryItemRef"][];
         };
+        /** @description A catalogue atom as a molecule, document type or taxonomy binds it. */
+        LibraryBoundAtom: components["schemas"]["LibraryAtom"] & {
+            required: boolean;
+            locked: boolean;
+        };
+        /** @description A catalogue document type (CMS-883) — `doctypeItem` (`library/index.js`). Inserting it brings its root atoms, the molecules it supports (with their atoms and children) and, unless the item says `taxonomies: false`, its taxonomies with their starter terms. */
+        LibraryDoctype: {
+            /** @enum {string} */
+            kind: "doctype";
+            slug: string;
+            title: string;
+            titlePlural: string;
+            description: string;
+            icon: string | null;
+            /** @description Its root atoms, in editor order. */
+            atoms: components["schemas"]["LibraryBoundAtom"][];
+            /** @description Slugs of the molecules a document of this type may hold. */
+            supports: string[];
+            /** @description The starting blocks a new document gets, in order. */
+            preset: components["schemas"]["LibraryPresetEntry"][];
+            /** @description Slugs of the catalogue taxonomies it offers. */
+            taxonomies: string[];
+            /** @description The full closure an insert brings in, minus the document type itself. */
+            dependencies: components["schemas"]["LibraryItemRef"][];
+        };
+        /** @description A catalogue taxonomy (CMS-883) — `taxonomyItem` (`library/index.js`). Inserting it brings its starter terms; a term the project already has by slug is reused. */
+        LibraryTaxonomy: {
+            /** @enum {string} */
+            kind: "taxonomy";
+            slug: string;
+            title: string;
+            titlePlural: string;
+            description: string;
+            icon: string | null;
+            /** @description A term's root atoms, in editor order. */
+            atoms: components["schemas"]["LibraryBoundAtom"][];
+            /** @description Slugs of the molecules a term may hold. */
+            supports: string[];
+            /** @description A new term's starting blocks. */
+            preset: components["schemas"]["LibraryPresetEntry"][];
+            /** @description The starter terms, a parent before its children. */
+            terms: {
+                slug: string;
+                title: string;
+                icon: string | null;
+                /** @description The parent term's slug, or null for a top-level term. */
+                parent: string | null;
+            }[];
+            /** @description The full closure an insert brings in, minus the taxonomy itself. */
+            dependencies: components["schemas"]["LibraryItemRef"][];
+        };
+        LibraryPresetEntry: {
+            /** @description A supported molecule. */
+            slug: string;
+            count: number;
+        };
         LibraryItemRef: {
             /** @enum {string} */
-            kind: "atom" | "molecule";
+            kind: "atom" | "molecule" | "doctype" | "taxonomy";
             slug: string;
+            /** @description A `doctype` item only: `false` leaves its taxonomies out. Defaults to `true`. */
+            taxonomies?: boolean;
         };
         /** @description GET …/library — `listLibrary` (`library/index.js`). */
         LibraryCatalogue: {
@@ -995,12 +1050,14 @@ export interface components {
             }[];
             atoms: components["schemas"]["LibraryAtom"][];
             molecules: components["schemas"]["LibraryMolecule"][];
+            doctypes: components["schemas"]["LibraryDoctype"][];
+            taxonomies: components["schemas"]["LibraryTaxonomy"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
         LibraryPlanRow: {
             /** @enum {string} */
-            kind: "atom" | "molecule";
+            kind: "atom" | "molecule" | "doctype" | "taxonomy" | "term";
             slug: string;
             /** @enum {string} */
             action: "add" | "reuse" | "publish";
@@ -1014,7 +1071,7 @@ export interface components {
         LibraryPlan: {
             dryRun: boolean;
             applied: boolean;
-            /** @description Every row of the closure, atoms first. */
+            /** @description Every row of the closure: atoms, molecules, document types, taxonomies, then terms. */
             rows: components["schemas"]["LibraryPlanRow"][];
             /** @description How many rows of each kind take each action. Every count is present, 0 included. */
             tables: {
@@ -1028,15 +1085,47 @@ export interface components {
                     reuse: number;
                     publish: number;
                 };
+                taxonomies: {
+                    add: number;
+                    reuse: number;
+                    publish: number;
+                };
+                terms: {
+                    add: number;
+                    reuse: number;
+                    publish: number;
+                };
+                doctypes: {
+                    add: number;
+                    reuse: number;
+                    publish: number;
+                };
             };
-            /** @description Every slug involved, the requested items and their dependencies — `resolveClosure` (`library/index.js`). `molecules` is in dependency order (a supported child before its parent); `atoms` in the order they were reached. A kind with none is an empty array. */
+            /** @description Every slug involved, the requested items and their dependencies — `resolveClosure` (`library/index.js`). Each list puts a dependency before what needs it (a supported child molecule before its parent, a taxonomy before the document type that offers it); `atoms` is in the order they were reached. A kind with none is an empty array. */
             closure: {
                 atoms: string[];
                 molecules: string[];
+                taxonomies: string[];
+                doctypes: string[];
             };
             inserted: components["schemas"]["LibraryPlanRow"][];
             reused: components["schemas"]["LibraryPlanRow"][];
             published: components["schemas"]["LibraryPlanRow"][];
+            /** @description Reused items whose shape differs from the library's: an atom of another field type, or a molecule binding other atoms. The new rows bind the project's item as it is; nothing is overwritten. A draft is never a conflict, since the insert publishes it. */
+            conflicts: {
+                /** @enum {string} */
+                kind: "atom" | "molecule";
+                slug: string;
+                /** @enum {string} */
+                reason: "shape";
+                /** @description Slugs of the inserted document types that use the item. */
+                affects: string[];
+            }[];
+            /** @description The plan's document-type and taxonomy caps, counting the additions only. `ok: false` carries the `LIMIT_EXCEEDED` error the insert would answer. An insert that went through always says `ok: true`. */
+            limits: {
+                ok: boolean;
+                error?: components["schemas"]["Error"];
+            };
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
@@ -4731,7 +4820,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform ; `TOKEN_SCOPE_READ_ONLY` — a `read` token (carries `requiredPlan`); `FEATURE_DISABLED` — the plan has no API writes (carries `requiredPlan`) */
+            /** @description `TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform ; `TOKEN_SCOPE_READ_ONLY` — a `read` token (carries `requiredPlan`); `FEATURE_DISABLED` — the plan has no API writes (carries `requiredPlan`) Also: LIMIT_EXCEEDED. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4801,7 +4890,7 @@ export interface operations {
     planLibraryInsert: {
         parameters: {
             query: {
-                /** @description Comma-separated `kind:slug` pairs, e.g. `molecule:hero,atom:headline`. */
+                /** @description Comma-separated `kind:slug` pairs, e.g. `molecule:hero,atom:headline,doctype:blog-posts`. A kind is `atom`, `molecule`, `doctype` or `taxonomy`. Add `:no-taxonomies` to a `doctype` pair to leave its taxonomies out, e.g. `doctype:blog-posts:no-taxonomies`. */
                 items: string;
             };
             header?: never;
