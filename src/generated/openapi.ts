@@ -1734,6 +1734,17 @@ export interface components {
             thumb256Url: string | null;
             /** Format: uri */
             thumb1024Url: string | null;
+            /** @description The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`. */
+            presets: {
+                /** Format: uri */
+                sm: string;
+                /** Format: uri */
+                md: string;
+                /** Format: uri */
+                lg: string;
+                /** Format: uri */
+                xl: string;
+            };
             /** Format: date-time */
             dateCreated: string;
             /** @description `true` when an upload matched an existing image by content hash and the existing row was returned. A match in the trash is restored first. */
@@ -1758,6 +1769,17 @@ export interface components {
             thumb256Url: string | null;
             /** Format: uri */
             thumb1024Url: string | null;
+            /** @description The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`. */
+            presets: {
+                /** Format: uri */
+                sm: string;
+                /** Format: uri */
+                md: string;
+                /** Format: uri */
+                lg: string;
+                /** Format: uri */
+                xl: string;
+            };
             /** Format: date-time */
             dateCreated: string;
         };
@@ -2116,7 +2138,7 @@ export interface components {
             title?: string;
             alt?: string;
         };
-        /** @description One media-library row — `shapePublicMedia` (`services/public-media-service.js`): the `Image` fields except `deduped`, plus `filename`, `description` and `dateModified`. Files and videos have no `width` / `height` and no thumbnails. */
+        /** @description One media-library row — `shapePublicMedia` (`services/public-media-service.js`): the `Image` fields except `deduped`, plus `filename`, `description` and `dateModified`. Files and videos have no `width` / `height` and no thumbnails, and every one of their `presets` is `cdnUrl`. */
         MediaItem: {
             /** Format: uuid */
             uuid: string;
@@ -2135,6 +2157,17 @@ export interface components {
             thumb256Url: string | null;
             /** Format: uri */
             thumb1024Url: string | null;
+            /** @description The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`. */
+            presets: {
+                /** Format: uri */
+                sm: string;
+                /** Format: uri */
+                md: string;
+                /** Format: uri */
+                lg: string;
+                /** Format: uri */
+                xl: string;
+            };
             /** Format: date-time */
             dateCreated: string;
             /** @description The name the file was uploaded with. */

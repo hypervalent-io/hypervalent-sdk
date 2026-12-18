@@ -148,6 +148,22 @@ The library reads list the project's images, files and videos, newest first, wit
 
 `resolveFieldMedia(read, fieldType, value)` looks a field's value up in the read that carried it. It goes by the field's type: `image` reads `referencedImages`, and `file` and `video` read `referencedFiles`. It answers an array in the value's order. A non-uuid string in a file or video field is an external URL and comes back as given, and a uuid the read does not list is left out.
 
+### Image sizes
+
+Every image carries `presets`, URLs for the image at `sm` 320, `md` 768, `lg` 1280 and `xl` 1920 px. `imageUrl` picks one:
+
+```ts
+import { IMAGE_PRESETS, imageUrl, resolveFieldMedia } from '@hypervalent-io/sdk'
+
+const [hero] = resolveFieldMedia(read, 'image', atom.value)
+imageUrl(hero, { preset: 'lg' })
+imageUrl(hero, { width: 600 })                             // snaps up to md (768)
+imageUrl(hero, { width: 400, height: 300, fit: 'cover' })  // a 4:3 crop at md
+const srcset = (['sm', 'md', 'lg', 'xl'] as const).map(p => `${imageUrl(hero, { preset: p })} ${IMAGE_PRESETS[p]}w`).join(', ')
+```
+
+On Hypervalent's CDN, JPEG, PNG, WebP and GIF images are resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. `height` and `fit` apply to those. SVG, AVIF, files and videos get the smallest stored thumbnail at least that wide, or the original, unchanged.
+
 ### Any route
 
 `hv.request(method, path, options)` calls any public route, with `path` relative to `/v1/orgs/:org`, which you encode yourself. It takes `query`, `body` (JSON, or a `FormData`), `headers`, `accept`, `signal`, `timeoutMs` and `orgless` (makes `path` relative to `/v1`), and answers `{ status, headers, body }`.

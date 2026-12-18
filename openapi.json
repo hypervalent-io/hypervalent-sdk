@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Hypervalent Public API",
-    "version": "1.23.0",
+    "version": "1.24.0",
     "summary": "The token-authenticated content delivery and authoring API behind Hypervalent Studio.",
     "description": "Every route lives under `/orgs/{org_id}/projects/{projectSlug}/…` — the project is a **required path segment**, never a query\nparameter — except the two org-level discovery reads (`/token`, `/projects`). Authenticate with an organization API token\n(`atk_…`) in `Authorization: Bearer` or `X-API-Key`. Bodies are JSON with camelCase keys. Read responses for organizations\nwithout the `removeBranding` entitlement carry a `poweredBy` string. `GET /preview` is the exception: it takes only a\nStudio preview token (`hvp_…`).\n\nThis document is generated from the server's route table and token allow-list; the schemas are hand-authored beside\nthe shapers they describe. See https://docs.hypervalent.io/api/ for the guide.",
     "contact": {
@@ -11095,6 +11095,7 @@
           "cdnUrl",
           "thumb256Url",
           "thumb1024Url",
+          "presets",
           "dateCreated",
           "deduped"
         ],
@@ -11153,6 +11154,35 @@
             ],
             "format": "uri"
           },
+          "presets": {
+            "type": "object",
+            "description": "The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`.",
+            "required": [
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sm": {
+                "type": "string",
+                "format": "uri"
+              },
+              "md": {
+                "type": "string",
+                "format": "uri"
+              },
+              "lg": {
+                "type": "string",
+                "format": "uri"
+              },
+              "xl": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
+          },
           "dateCreated": {
             "type": "string",
             "format": "date-time"
@@ -11177,6 +11207,7 @@
           "cdnUrl",
           "thumb256Url",
           "thumb1024Url",
+          "presets",
           "dateCreated"
         ],
         "additionalProperties": false,
@@ -11233,6 +11264,35 @@
               "null"
             ],
             "format": "uri"
+          },
+          "presets": {
+            "type": "object",
+            "description": "The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`.",
+            "required": [
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sm": {
+                "type": "string",
+                "format": "uri"
+              },
+              "md": {
+                "type": "string",
+                "format": "uri"
+              },
+              "lg": {
+                "type": "string",
+                "format": "uri"
+              },
+              "xl": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
           },
           "dateCreated": {
             "type": "string",
@@ -12394,7 +12454,7 @@
       },
       "MediaItem": {
         "type": "object",
-        "description": "One media-library row — `shapePublicMedia` (`services/public-media-service.js`): the `Image` fields except `deduped`, plus `filename`, `description` and `dateModified`. Files and videos have no `width` / `height` and no thumbnails.",
+        "description": "One media-library row — `shapePublicMedia` (`services/public-media-service.js`): the `Image` fields except `deduped`, plus `filename`, `description` and `dateModified`. Files and videos have no `width` / `height` and no thumbnails, and every one of their `presets` is `cdnUrl`.",
         "required": [
           "uuid",
           "title",
@@ -12406,6 +12466,7 @@
           "cdnUrl",
           "thumb256Url",
           "thumb1024Url",
+          "presets",
           "dateCreated",
           "filename",
           "description",
@@ -12465,6 +12526,35 @@
               "null"
             ],
             "format": "uri"
+          },
+          "presets": {
+            "type": "object",
+            "description": "The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`.",
+            "required": [
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sm": {
+                "type": "string",
+                "format": "uri"
+              },
+              "md": {
+                "type": "string",
+                "format": "uri"
+              },
+              "lg": {
+                "type": "string",
+                "format": "uri"
+              },
+              "xl": {
+                "type": "string",
+                "format": "uri"
+              }
+            }
           },
           "dateCreated": {
             "type": "string",

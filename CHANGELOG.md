@@ -2,6 +2,15 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.4.0
+
+Preset image sizes, and wire types synced to API spec 1.24.0. Calls written for 1.3.0 still compile and behave the same.
+
+- Every image in `referencedImages`, the media list and read, and an upload's answer carries `presets`: URLs for the image at `sm` 320, `md` 768, `lg` 1280 and `xl` 1920 px. On Hypervalent's CDN a JPEG, PNG, WebP or GIF is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. SVG, AVIF, files, videos and very large images get the smallest stored thumbnail at least that wide, or the original (spec 1.24.0)
+- `imageUrl(image, { preset })` or `imageUrl(image, { width })` answers the URL to render. A width snaps up to a preset, so pages share cached sizes. `height` and `fit` (`cover`, `contain`, `crop`, `pad`, `scale-down`) crop or pad an edge-resized image; anything else is answered unchanged. `IMAGE_PRESETS` lists the widths
+- **Type change:** `ReferencedImage`, `Image` and `MediaItem` gain the required `presets`. A hand-written mock of one needs it to compile. `imageUrl` itself accepts an image without `presets` and answers `cdnUrl`
+- Needs API spec 1.24.0 for `presets`; against an older API, `imageUrl` answers the original
+
 ## 1.3.0
 
 Document types and taxonomies from the library, and wire types synced to API spec 1.23.0. Calls written for 1.2.0 still compile and behave the same.
