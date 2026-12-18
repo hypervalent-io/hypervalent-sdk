@@ -343,6 +343,24 @@ describe('library', () => {
     await library.insert([{ kind: 'atom', slug: 'headline' }])
     expect(JSON.parse(initOf(f, 1).body as string)).toEqual({ items: [{ kind: 'atom', slug: 'headline' }] })
   })
+
+  it('plan() takes document types and taxonomies, and marks a doctype planned without its taxonomies', async () => {
+    const f = fakeFetch({})
+    await client(f).project('p').library.plan([
+      { kind: 'doctype', slug: 'blog-posts', taxonomies: false },
+      { kind: 'doctype', slug: 'events', taxonomies: true },
+      { kind: 'doctype', slug: 'pages' },
+      { kind: 'taxonomy', slug: 'categories' }
+    ])
+    expect(urlOf(f).searchParams.get('items'))
+      .toBe('doctype:blog-posts:no-taxonomies,doctype:events,doctype:pages,taxonomy:categories')
+  })
+
+  it('insert() sends a doctype item as written, taxonomies flag included', async () => {
+    const f = fakeFetch({})
+    await client(f).project('p').library.insert([{ kind: 'doctype', slug: 'blog-posts', taxonomies: false }])
+    expect(JSON.parse(initOf(f).body as string)).toEqual({ items: [{ kind: 'doctype', slug: 'blog-posts', taxonomies: false }] })
+  })
 })
 
 describe('media', () => {

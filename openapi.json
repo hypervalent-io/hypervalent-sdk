@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Hypervalent Public API",
-    "version": "1.22.0",
+    "version": "1.23.0",
     "summary": "The token-authenticated content delivery and authoring API behind Hypervalent Studio.",
     "description": "Every route lives under `/orgs/{org_id}/projects/{projectSlug}/…` — the project is a **required path segment**, never a query\nparameter — except the two org-level discovery reads (`/token`, `/projects`). Authenticate with an organization API token\n(`atk_…`) in `Authorization: Bearer` or `X-API-Key`. Bodies are JSON with camelCase keys. Read responses for organizations\nwithout the `removeBranding` entitlement carry a `poweredBy` string. `GET /preview` is the exception: it takes only a\nStudio preview token (`hvp_…`).\n\nThis document is generated from the server's route table and token allow-list; the schemas are hand-authored beside\nthe shapers they describe. See https://docs.hypervalent.io/api/ for the guide.",
     "contact": {
@@ -4147,8 +4147,8 @@
           "Structure"
         ],
         "operationId": "listLibrary",
-        "summary": "List the atom & molecule library",
-        "description": "The platform's catalogue of ready-made atoms and molecules, which any project can insert. It is the same for every project and says nothing about what a project already holds: compare slugs with `/atoms` and `/molecules`, or call `/library/plan`. Strings are `en-US`.",
+        "summary": "List the library",
+        "description": "The platform's catalogue of ready-made atoms, molecules, document types and taxonomies, which any project can insert. It is the same for every project and says nothing about what a project already holds: compare slugs with `/atoms`, `/molecules`, `/doctypes` and `/taxonomies`, or call `/library/plan`. Strings are `en-US`.",
         "parameters": [
           {
             "name": "org_id",
@@ -4274,7 +4274,7 @@
         ],
         "operationId": "insertLibraryItems",
         "summary": "Insert library items",
-        "description": "Insert items and their whole dependency closure in one all-or-nothing transaction. **Inserted rows are published immediately**, so they can be bound at once. A slug the project already has is reused and never overwritten; a matching draft is published in place. Calling it again changes nothing. Unknown items are 404 `LIBRARY_ITEM_NOT_FOUND`, a malformed list 400 `LIBRARY_ITEMS_INVALID`.",
+        "description": "Insert items and their whole dependency closure in one all-or-nothing transaction. A document type brings its root atoms, its blocks and, unless its item says `taxonomies: false`, its taxonomies with their starter terms. **Inserted rows are published immediately**, so they can be bound at once. A slug the project already has is reused and never overwritten; a matching draft is published in place. Calling it again changes nothing. Document types and taxonomies count against the plan's limits: one over the limit is 403 `LIMIT_EXCEEDED` and nothing is written. Unknown items are 404 `LIBRARY_ITEM_NOT_FOUND`, a malformed list 400 `LIBRARY_ITEMS_INVALID`.",
         "parameters": [
           {
             "name": "org_id",
@@ -4354,7 +4354,7 @@
             }
           },
           "403": {
-            "description": "`TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform ; `TOKEN_SCOPE_READ_ONLY` — a `read` token (carries `requiredPlan`); `FEATURE_DISABLED` — the plan has no API writes (carries `requiredPlan`)",
+            "description": "`TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform ; `TOKEN_SCOPE_READ_ONLY` — a `read` token (carries `requiredPlan`); `FEATURE_DISABLED` — the plan has no API writes (carries `requiredPlan`) Also: LIMIT_EXCEEDED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4450,7 +4450,7 @@
         ],
         "operationId": "planLibraryInsert",
         "summary": "Plan a library insert",
-        "description": "A dry run of `POST …/library/insert` against this project; writes nothing. Lists every row of the dependency closure with what the insert would do to it: `add`, `reuse` (the slug exists and the project's definition wins) or `publish` (the slug exists as a draft and would be published in place). A `publish` row has no `uuid` unless the token can read drafts. Unknown items are 404 `LIBRARY_ITEM_NOT_FOUND`, a malformed list 400 `LIBRARY_ITEMS_INVALID`.",
+        "description": "A dry run of `POST …/library/insert` against this project; writes nothing. Lists every row of the dependency closure with what the insert would do to it: `add`, `reuse` (the slug exists and the project's definition wins) or `publish` (the slug exists as a draft and would be published in place). A `publish` row has no `uuid` unless the token can read drafts. `conflicts` names reused items of another shape, and `limits` says whether the document types and taxonomies it adds fit the plan; the insert refuses one that does not. Unknown items are 404 `LIBRARY_ITEM_NOT_FOUND`, a malformed list 400 `LIBRARY_ITEMS_INVALID`.",
         "parameters": [
           {
             "name": "org_id",
@@ -4477,7 +4477,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Comma-separated `kind:slug` pairs, e.g. `molecule:hero,atom:headline`."
+            "description": "Comma-separated `kind:slug` pairs, e.g. `molecule:hero,atom:headline,doctype:blog-posts`. A kind is `atom`, `molecule`, `doctype` or `taxonomy`. Add `:no-taxonomies` to a `doctype` pair to leave its taxonomies out, e.g. `doctype:blog-posts:no-taxonomies`."
           }
         ],
         "responses": {
@@ -8691,26 +8691,7 @@
             "type": "array",
             "description": "The atoms it binds, in editor order.",
             "items": {
-              "allOf": [
-                {
-                  "$ref": "#/components/schemas/LibraryAtom"
-                },
-                {
-                  "type": "object",
-                  "required": [
-                    "required",
-                    "locked"
-                  ],
-                  "properties": {
-                    "required": {
-                      "type": "boolean"
-                    },
-                    "locked": {
-                      "type": "boolean"
-                    }
-                  }
-                }
-              ]
+              "$ref": "#/components/schemas/LibraryBoundAtom"
             }
           },
           "supports": {
@@ -8729,6 +8710,229 @@
           }
         }
       },
+      "LibraryBoundAtom": {
+        "description": "A catalogue atom as a molecule, document type or taxonomy binds it.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/LibraryAtom"
+          },
+          {
+            "type": "object",
+            "required": [
+              "required",
+              "locked"
+            ],
+            "properties": {
+              "required": {
+                "type": "boolean"
+              },
+              "locked": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      },
+      "LibraryDoctype": {
+        "type": "object",
+        "description": "A catalogue document type (CMS-883) — `doctypeItem` (`library/index.js`). Inserting it brings its root atoms, the molecules it supports (with their atoms and children) and, unless the item says `taxonomies: false`, its taxonomies with their starter terms.",
+        "required": [
+          "kind",
+          "slug",
+          "title",
+          "titlePlural",
+          "description",
+          "icon",
+          "atoms",
+          "supports",
+          "preset",
+          "taxonomies",
+          "dependencies"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "doctype"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "titlePlural": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "atoms": {
+            "type": "array",
+            "description": "Its root atoms, in editor order.",
+            "items": {
+              "$ref": "#/components/schemas/LibraryBoundAtom"
+            }
+          },
+          "supports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs of the molecules a document of this type may hold."
+          },
+          "preset": {
+            "type": "array",
+            "description": "The starting blocks a new document gets, in order.",
+            "items": {
+              "$ref": "#/components/schemas/LibraryPresetEntry"
+            }
+          },
+          "taxonomies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs of the catalogue taxonomies it offers."
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryItemRef"
+            },
+            "description": "The full closure an insert brings in, minus the document type itself."
+          }
+        }
+      },
+      "LibraryTaxonomy": {
+        "type": "object",
+        "description": "A catalogue taxonomy (CMS-883) — `taxonomyItem` (`library/index.js`). Inserting it brings its starter terms; a term the project already has by slug is reused.",
+        "required": [
+          "kind",
+          "slug",
+          "title",
+          "titlePlural",
+          "description",
+          "icon",
+          "atoms",
+          "supports",
+          "preset",
+          "terms",
+          "dependencies"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "taxonomy"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "titlePlural": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "atoms": {
+            "type": "array",
+            "description": "A term's root atoms, in editor order.",
+            "items": {
+              "$ref": "#/components/schemas/LibraryBoundAtom"
+            }
+          },
+          "supports": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Slugs of the molecules a term may hold."
+          },
+          "preset": {
+            "type": "array",
+            "description": "A new term's starting blocks.",
+            "items": {
+              "$ref": "#/components/schemas/LibraryPresetEntry"
+            }
+          },
+          "terms": {
+            "type": "array",
+            "description": "The starter terms, a parent before its children.",
+            "items": {
+              "type": "object",
+              "required": [
+                "slug",
+                "title",
+                "icon",
+                "parent"
+              ],
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "icon": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "parent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The parent term's slug, or null for a top-level term."
+                }
+              }
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryItemRef"
+            },
+            "description": "The full closure an insert brings in, minus the taxonomy itself."
+          }
+        }
+      },
+      "LibraryPresetEntry": {
+        "type": "object",
+        "required": [
+          "slug",
+          "count"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "A supported molecule."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
       "LibraryItemRef": {
         "type": "object",
         "required": [
@@ -8740,11 +8944,17 @@
             "type": "string",
             "enum": [
               "atom",
-              "molecule"
+              "molecule",
+              "doctype",
+              "taxonomy"
             ]
           },
           "slug": {
             "type": "string"
+          },
+          "taxonomies": {
+            "type": "boolean",
+            "description": "A `doctype` item only: `false` leaves its taxonomies out. Defaults to `true`."
           }
         }
       },
@@ -8756,7 +8966,9 @@
           "locale",
           "groups",
           "atoms",
-          "molecules"
+          "molecules",
+          "doctypes",
+          "taxonomies"
         ],
         "properties": {
           "version": {
@@ -8795,6 +9007,18 @@
               "$ref": "#/components/schemas/LibraryMolecule"
             }
           },
+          "doctypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryDoctype"
+            }
+          },
+          "taxonomies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LibraryTaxonomy"
+            }
+          },
           "poweredBy": {
             "type": "string",
             "description": "Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses."
@@ -8813,7 +9037,10 @@
             "type": "string",
             "enum": [
               "atom",
-              "molecule"
+              "molecule",
+              "doctype",
+              "taxonomy",
+              "term"
             ]
           },
           "slug": {
@@ -8845,7 +9072,9 @@
           "closure",
           "inserted",
           "reused",
-          "published"
+          "published",
+          "conflicts",
+          "limits"
         ],
         "properties": {
           "dryRun": {
@@ -8859,14 +9088,17 @@
             "items": {
               "$ref": "#/components/schemas/LibraryPlanRow"
             },
-            "description": "Every row of the closure, atoms first."
+            "description": "Every row of the closure: atoms, molecules, document types, taxonomies, then terms."
           },
           "tables": {
             "type": "object",
             "description": "How many rows of each kind take each action. Every count is present, 0 included.",
             "required": [
               "atoms",
-              "molecules"
+              "molecules",
+              "taxonomies",
+              "terms",
+              "doctypes"
             ],
             "properties": {
               "atoms": {
@@ -8889,6 +9121,63 @@
                 }
               },
               "molecules": {
+                "type": "object",
+                "required": [
+                  "add",
+                  "reuse",
+                  "publish"
+                ],
+                "properties": {
+                  "add": {
+                    "type": "integer"
+                  },
+                  "reuse": {
+                    "type": "integer"
+                  },
+                  "publish": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "taxonomies": {
+                "type": "object",
+                "required": [
+                  "add",
+                  "reuse",
+                  "publish"
+                ],
+                "properties": {
+                  "add": {
+                    "type": "integer"
+                  },
+                  "reuse": {
+                    "type": "integer"
+                  },
+                  "publish": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "terms": {
+                "type": "object",
+                "required": [
+                  "add",
+                  "reuse",
+                  "publish"
+                ],
+                "properties": {
+                  "add": {
+                    "type": "integer"
+                  },
+                  "reuse": {
+                    "type": "integer"
+                  },
+                  "publish": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "doctypes": {
                 "type": "object",
                 "required": [
                   "add",
@@ -8911,10 +9200,12 @@
           },
           "closure": {
             "type": "object",
-            "description": "Every slug involved, the requested items and their dependencies — `resolveClosure` (`library/index.js`). `molecules` is in dependency order (a supported child before its parent); `atoms` in the order they were reached. A kind with none is an empty array.",
+            "description": "Every slug involved, the requested items and their dependencies — `resolveClosure` (`library/index.js`). Each list puts a dependency before what needs it (a supported child molecule before its parent, a taxonomy before the document type that offers it); `atoms` is in the order they were reached. A kind with none is an empty array.",
             "required": [
               "atoms",
-              "molecules"
+              "molecules",
+              "taxonomies",
+              "doctypes"
             ],
             "properties": {
               "atoms": {
@@ -8924,6 +9215,18 @@
                 }
               },
               "molecules": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "taxonomies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "doctypes": {
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -8947,6 +9250,59 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LibraryPlanRow"
+            }
+          },
+          "conflicts": {
+            "type": "array",
+            "description": "Reused items whose shape differs from the library's: an atom of another field type, or a molecule binding other atoms. The new rows bind the project's item as it is; nothing is overwritten. A draft is never a conflict, since the insert publishes it.",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "slug",
+                "reason",
+                "affects"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "atom",
+                    "molecule"
+                  ]
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "shape"
+                  ]
+                },
+                "affects": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Slugs of the inserted document types that use the item."
+                }
+              }
+            }
+          },
+          "limits": {
+            "type": "object",
+            "description": "The plan's document-type and taxonomy caps, counting the additions only. `ok: false` carries the `LIMIT_EXCEEDED` error the insert would answer. An insert that went through always says `ok: true`.",
+            "required": [
+              "ok"
+            ],
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "error": {
+                "$ref": "#/components/schemas/Error"
+              }
             }
           },
           "poweredBy": {

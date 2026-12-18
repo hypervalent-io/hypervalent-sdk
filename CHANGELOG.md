@@ -2,6 +2,16 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.3.0
+
+Document types and taxonomies from the library, and wire types synced to API spec 1.23.0. Calls written for 1.2.0 still compile and behave the same.
+
+- `library.plan()` and `library.insert()` take `doctype` and `taxonomy` items. A document type brings its root atoms, its blocks and its taxonomies with their starter terms; `{ kind: 'doctype', slug, taxonomies: false }` leaves the taxonomies out, in the plan as in the insert (spec 1.23.0)
+- `library.list()` answers the catalogue's `doctypes` and `taxonomies` beside its atoms and molecules
+- A plan's rows can be `doctype`, `taxonomy` or `term` rows, and its `tables` and `closure` count them. It also answers `conflicts` (a reused atom or molecule whose shape differs from the library's) and `limits` (whether the document types and taxonomies it adds fit the plan; an insert that does not fit is refused with 403 `LIMIT_EXCEEDED`)
+- **Type change:** the library list's answer now always has `doctypes` and `taxonomies`, and a plan's answer always has `conflicts`, `limits` and the `doctypes`, `taxonomies` and `terms` counts in `tables` (with `doctypes` and `taxonomies` in `closure`). A hand-written mock of either answer needs them to compile. A row's `kind` gains `doctype`, `taxonomy` and `term`, so an exhaustive `switch` on it needs those cases
+- Needs API v0.11.0 or later, which is live
+
 ## 1.2.0
 
 Palette-tone links on colour tokens, and wire types synced to API spec 1.22.0. Every type change adds an optional field or parameter, so code that compiles against 1.1.0 still compiles.
