@@ -796,6 +796,11 @@ export interface components {
              * @description On `VERSION_LOCKED`: when the editor lock lapses.
              */
             expiresAt?: string;
+            /**
+             * Format: date-time
+             * @description On `VERSION_LOCKED`: when the editor opened the version (the start of their current checkout).
+             */
+            heldSince?: string;
             /** @description On a structure create's `VALIDATION_ERROR` (atoms, molecules, document types): every refusal with its exact path (`atoms[2].condition.when`, `content[0].children[1].uuid`). `fields` then carries the same messages under the top-level body key. */
             issues?: {
                 path: string;
@@ -1271,7 +1276,7 @@ export interface components {
              */
             status?: "draft" | "published";
             /** @enum {string} */
-            fieldType: "text" | "textarea" | "html" | "markdown" | "json" | "number" | "color" | "token" | "image" | "select" | "range" | "spacing" | "date" | "boolean" | "icon" | "link" | "video" | "file" | "email" | "tel" | "slug";
+            fieldType: "text" | "textarea" | "html" | "markdown" | "json" | "number" | "color" | "token" | "image" | "select" | "range" | "spacing" | "date" | "time" | "datetime" | "boolean" | "icon" | "link" | "video" | "file" | "email" | "tel" | "slug";
             /**
              * @description Editor layout: `style` atoms edit in the right rail, `content` / `media` in the canvas.
              * @default content
@@ -1284,11 +1289,11 @@ export interface components {
              * @enum {boolean|integer}
              */
             multiple?: true | false | 0 | 1;
-            /** @description Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from). Any other key is refused. */
+            /** @description Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from); time / datetime `step` (minutes, 1–60: the picker's step); datetime `timeZone` (an IANA zone such as `America/Chicago`: the zone Studio works the offset out in; without it Studio offers a zone picker). Any other key is refused. */
             fieldConfig?: {
                 [key: string]: unknown;
             };
-            /** @description A value of the field's shape: a string for text-like types (a safe link for `link`); for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ "token": "<slug>" }` naming one of the project's published colour roles; for token, `{ "token": "<slug>" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ "token": "<slug>" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video. An array of those when `multiple`. */
+            /** @description A value of the field's shape: a string for text-like types (a safe link for `link`); for time, a 24-hour `"HH:MM"` (`00:00`–`23:59`); for datetime, an RFC 3339 date-time with an offset and `:00` seconds, such as `"2027-03-14T19:00:00-05:00"`, stored exactly as sent; for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ "token": "<slug>" }` naming one of the project's published colour roles; for token, `{ "token": "<slug>" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ "token": "<slug>" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video. An array of those when `multiple`. */
             defaultValue?: unknown;
         };
         MoleculeWrite: {
@@ -1706,7 +1711,7 @@ export interface components {
         ProjectedRootAtom: {
             /** Format: uuid */
             uuid: string;
-            /** @description Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ "token": "<slug>" }`, and a token field `{ "token": "<slug>" }` — look the slug up in `referencedTokens`. */
+            /** @description Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ "token": "<slug>" }`, and a token field `{ "token": "<slug>" }` — look the slug up in `referencedTokens`. A time field holds a 24-hour `"HH:MM"` (wall-clock time, no zone), and a datetime field an RFC 3339 date-time with its offset, such as `"2027-03-14T19:00:00-05:00"`, exactly as it was written. */
             value: unknown;
             /** @enum {integer} */
             locked: 0 | 1;
@@ -2449,7 +2454,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2649,7 +2654,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2926,7 +2931,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3126,7 +3131,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3706,7 +3711,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3929,7 +3934,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4133,7 +4138,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4245,7 +4250,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4357,7 +4362,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4469,7 +4474,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4669,7 +4674,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4871,7 +4876,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5187,7 +5192,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5475,7 +5480,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5675,7 +5680,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6035,7 +6040,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6252,7 +6257,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6366,7 +6371,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6570,7 +6575,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6682,7 +6687,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6794,7 +6799,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_TRASH_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_TRASH_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6906,7 +6911,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;

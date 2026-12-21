@@ -60,6 +60,8 @@ export const FIELD_TYPE_MAPPINGS: Record<string, (atom: AtomInput) => string> = 
   range: scalar('number'),
   spacing: scalar('SpacingValue'),
   date: scalar('string'),
+  time: scalar('string'),
+  datetime: scalar('string'),
   boolean: scalar('boolean'),
   icon: scalar('string'),
   link: scalar('string'),

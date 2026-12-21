@@ -2,6 +2,15 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.5.0
+
+The `time` and `datetime` field types, and wire types synced to API spec 1.26.0. Calls written for 1.4.0 still compile and behave the same.
+
+- Typegen maps a `time` field and a `datetime` field to `string`. A time is a 24-hour `"HH:MM"` (`00:00` to `23:59`) with no time zone, such as an opening hour. A datetime is an RFC 3339 date-time with an offset and `:00` seconds, such as `"2027-03-14T19:00:00-05:00"`, returned exactly as it was written: `new Date(value)` gives the instant, and the string keeps the wall-clock time. The API refuses any other form with 422 `VALIDATION_ERROR` (spec 1.26.0)
+- `AtomWrite.fieldType` and the other field-type unions include `time` and `datetime`, and `fieldConfig` documents their `step` and `timeZone` keys (spec 1.26.0)
+- A `VERSION_LOCKED` error's body can carry `heldSince`, when the editor holding the lock opened the version (spec 1.25.0)
+- Needs the API release with spec 1.26.0 for the new field types
+
 ## 1.4.0
 
 Preset image sizes, and wire types synced to API spec 1.24.0. Calls written for 1.3.0 still compile and behave the same.
