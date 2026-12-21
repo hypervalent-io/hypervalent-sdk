@@ -2,6 +2,18 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.6.0
+
+The `reference` field type, `referencedDocuments` and `findReferencedDocument`, and wire types synced to API spec 1.27.0. Calls written for 1.5.0 still compile and behave the same.
+
+- Typegen maps a `reference` field to `string[]`, `multiple` or not: the uuids of the documents it points at, in the author's order. A single value still read as one string is answered as an array, like a media field
+- Every content read (a document, a document page, a taxonomy with its terms, a term) carries `referencedDocuments`: each document a reference field points at, once, with its uuid, slug, title, description, icon, publish date and document type. A reference value lists only those documents: a target that is unpublished, trashed or gone is left out of both (spec 1.27.0)
+- A typed read answers `null` for an image, file, video or reference field stored as `''`, where it answered `['']`
+- `findReferencedDocument(read, uuid)` answers the `ReferencedDocument` a reference value's uuid names, or `undefined`. `ReferencedDocument` and `DocumentReferences` are exported
+- `AtomWrite.fieldType` and the other field-type unions include `reference`, and `fieldConfig` documents its `documentTypes` key (spec 1.27.0)
+- **Type change:** `DocumentRead`, `DocumentList`, `TaxonomyRead` and `TermRead` gain the required `referencedDocuments`. A hand-written mock of one needs it to compile
+- Needs the API release with spec 1.27.0 for the new field type
+
 ## 1.5.0
 
 The `time` and `datetime` field types, and wire types synced to API spec 1.26.0. Calls written for 1.4.0 still compile and behave the same.

@@ -181,6 +181,9 @@ export interface TypedTermsResource<T extends SchemaTypes, C extends ContainerTy
 /** Always an array, `multiple` or not: the API stores them that way. */
 export const MEDIA_TYPES = new Set(['image', 'file', 'video'])
 
+/** The field types whose value is always an array: media, and document references (CMS-904). */
+export const ARRAY_FIELD_TYPES = new Set([...MEDIA_TYPES, 'reference'])
+
 function refuse(message: string, fields: Record<string, string>): never {
   throw new HypervalentError({ status: 0, code: 'SCHEMA_VALIDATION', message, fields })
 }
@@ -273,7 +276,8 @@ function readValue(atom: AtomSchema, value: unknown) {
   if (atom.fieldType === 'spacing' && isPlainObject(value)) {
     return Object.fromEntries(Object.entries(value).filter(([, side]) => side !== null && !(isPlainObject(side) && side.token === '')))
   }
-  if (MEDIA_TYPES.has(atom.fieldType) && typeof value === 'string') return [value]
+  // An older single value is one string; `''` (a cleared reference the API passes through as-is) is no value.
+  if (ARRAY_FIELD_TYPES.has(atom.fieldType) && typeof value === 'string') return value === '' ? null : [value]
   return value
 }
 

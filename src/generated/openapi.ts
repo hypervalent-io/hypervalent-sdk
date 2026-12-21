@@ -248,7 +248,7 @@ export interface paths {
         };
         /**
          * List documents of a type
-         * @description One page of the document type's published documents, each with its active version's content and projected root atoms inline. The page's referenced images ship once in `referencedImages`, and the files and videos its file and video fields reference once in `referencedFiles`.
+         * @description One page of the document type's published documents, each with its active version's content and projected root atoms inline. The page's referenced images ship once in `referencedImages`, and the files and videos its file and video fields reference once in `referencedFiles`. The documents its reference fields point at ship once in `referencedDocuments` (one entry per document, no content), and each reference value lists only those.
          */
         get: operations["listDocuments"];
         put?: never;
@@ -272,7 +272,7 @@ export interface paths {
         };
         /**
          * Get a document
-         * @description One document with its version, tagged taxonomy terms (with their content) and referenced images. Anything not published — or not existing — is a plain 404 to a read token.
+         * @description One document with its version, tagged taxonomy terms (with their content), referenced images, and the documents its reference fields point at (`referencedDocuments`: published ones only to a read token, drafts too with `status=draft`; a target that is not listed is also left out of the value). Anything not published — or not existing — is a plain 404 to a read token.
          */
         get: operations["getDocument"];
         put?: never;
@@ -590,7 +590,7 @@ export interface paths {
         };
         /**
          * Get a taxonomy with a page of its terms
-         * @description The taxonomy plus one page of its terms, each with its active version's content inline. `modifiedSince` narrows the terms and their `count`, while the taxonomy's `termCount` stays its total.
+         * @description The taxonomy plus one page of its terms, each with its active version's content inline. `modifiedSince` narrows the terms and their `count`, while the taxonomy's `termCount` stays its total. The documents the terms' reference fields point at ship once in `referencedDocuments`.
          */
         get: operations["getTaxonomy"];
         put?: never;
@@ -634,7 +634,7 @@ export interface paths {
         };
         /**
          * Get a term
-         * @description One term with its active version, hydrated like a document. `version` is `null` for a published term that never had a published version.
+         * @description One term with its active version, hydrated like a document (`referencedDocuments` included). `version` is `null` for a published term that never had a published version.
          */
         get: operations["getTerm"];
         put?: never;
@@ -1276,7 +1276,7 @@ export interface components {
              */
             status?: "draft" | "published";
             /** @enum {string} */
-            fieldType: "text" | "textarea" | "html" | "markdown" | "json" | "number" | "color" | "token" | "image" | "select" | "range" | "spacing" | "date" | "time" | "datetime" | "boolean" | "icon" | "link" | "video" | "file" | "email" | "tel" | "slug";
+            fieldType: "text" | "textarea" | "html" | "markdown" | "json" | "number" | "color" | "token" | "image" | "select" | "range" | "spacing" | "date" | "time" | "datetime" | "boolean" | "icon" | "link" | "video" | "file" | "email" | "tel" | "slug" | "reference";
             /**
              * @description Editor layout: `style` atoms edit in the right rail, `content` / `media` in the canvas.
              * @default content
@@ -1711,7 +1711,7 @@ export interface components {
         ProjectedRootAtom: {
             /** Format: uuid */
             uuid: string;
-            /** @description Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ "token": "<slug>" }`, and a token field `{ "token": "<slug>" }` — look the slug up in `referencedTokens`. A time field holds a 24-hour `"HH:MM"` (wall-clock time, no zone), and a datetime field an RFC 3339 date-time with its offset, such as `"2027-03-14T19:00:00-05:00"`, exactly as it was written. */
+            /** @description Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ "token": "<slug>" }`, and a token field `{ "token": "<slug>" }` — look the slug up in `referencedTokens`. A time field holds a 24-hour `"HH:MM"` (wall-clock time, no zone), and a datetime field an RFC 3339 date-time with its offset, such as `"2027-03-14T19:00:00-05:00"`, exactly as it was written. A reference field holds an array of document uuids in the author's order — look each up in `referencedDocuments`; the array is filtered to the documents this read may show, so a draft or trashed target never appears in it. */
             value: unknown;
             /** @enum {integer} */
             locked: 0 | 1;
@@ -1818,6 +1818,24 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** @description A document named by a reference field's value (content or root atoms) — `shapeReferencedDocument` (`services/referenced-documents.js`). Depth 0: no content and no root atoms; read the document itself for those. Only documents this read may show are listed: the default (published) read lists published documents of a document type that is not in the trash; `?status=draft` (a read_write token) also lists drafts. The reference values are filtered the same way, so every uuid in a value is in this list. */
+        ReferencedDocument: {
+            /** Format: uuid */
+            uuid: string;
+            /** @description The document's current slug: a slug change shows here on the next read, with no write to the referring document. */
+            slug: string;
+            title: string;
+            description: string | null;
+            icon: string | null;
+            /** Format: date-time */
+            datePublished: string | null;
+            documentType: {
+                /** Format: uuid */
+                uuid: string;
+                slug: string;
+                title: string;
+            };
+        };
         /** @description The `document` half of a single document read — `shapePublicDocument` (`services/public-document-service.js`). */
         Document: {
             /** Format: uuid */
@@ -1881,6 +1899,7 @@ export interface components {
             referencedImages: components["schemas"]["ReferencedImage"][];
             referencedFiles: components["schemas"]["ReferencedFile"][];
             referencedTokens: components["schemas"]["ReferencedToken"][];
+            referencedDocuments: components["schemas"]["ReferencedDocument"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
@@ -1926,6 +1945,7 @@ export interface components {
             referencedImages: components["schemas"]["ReferencedImage"][];
             referencedFiles: components["schemas"]["ReferencedFile"][];
             referencedTokens: components["schemas"]["ReferencedToken"][];
+            referencedDocuments: components["schemas"]["ReferencedDocument"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
@@ -2080,6 +2100,7 @@ export interface components {
             referencedImages: components["schemas"]["ReferencedImage"][];
             referencedFiles: components["schemas"]["ReferencedFile"][];
             referencedTokens: components["schemas"]["ReferencedToken"][];
+            referencedDocuments: components["schemas"]["ReferencedDocument"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
@@ -2092,6 +2113,7 @@ export interface components {
             referencedImages: components["schemas"]["ReferencedImage"][];
             referencedFiles: components["schemas"]["ReferencedFile"][];
             referencedTokens: components["schemas"]["ReferencedToken"][];
+            referencedDocuments: components["schemas"]["ReferencedDocument"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
