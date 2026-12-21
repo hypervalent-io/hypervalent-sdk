@@ -11,7 +11,7 @@ export type { components, operations, paths } from './generated/openapi'
 export { SPEC_VERSION } from './generated/spec'
 export { IMAGE_PRESETS, type ImageFit, type ImagePreset, imageUrl, type ImageUrlOptions, type ImageUrlSource } from './images'
 export { type MediaFieldType, type MediaReferences, resolveFieldMedia } from './media'
-export { type DocumentReferences, findReferencedDocument, type ReferencedDocument } from './references'
+export { type DocumentReferences, findReferencedDocument, findReferencedTerm, type ReferencedDocument, type ReferencedTerm, type TermReferences } from './references'
 export type { CallOptions, ClientResources, DocumentsResource, MediaUploaded, ProjectResources, TermsResource, UploadOptions } from './resources'
 export {
   type AtomSchema,

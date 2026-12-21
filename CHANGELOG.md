@@ -2,6 +2,17 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.7.0
+
+The `term` field type, `referencedTerms` and `findReferencedTerm`, and wire types synced to API spec 1.28.0. Calls written for 1.6.0 still compile and behave the same.
+
+- Typegen maps a `term` field to `string[]`, `multiple` or not: the uuids of the taxonomy terms it names, in the author's order. A single value still read as one string is answered as an array, and `''` as `null`, like a reference field
+- Every content read (a document, a document page, a taxonomy with its terms, a term) carries `referencedTerms`: each term a term field names, once, with its uuid, slug, title, description, icon, parent's slug and taxonomy. A term value lists only those terms: a term that is unpublished, trashed or gone is left out of both (spec 1.28.0)
+- `findReferencedTerm(read, uuid)` answers the `ReferencedTerm` a term value's uuid names, or `undefined`. `ReferencedTerm` and `TermReferences` are exported
+- `AtomWrite.fieldType` and the other field-type unions include `term`, and `fieldConfig` documents its `taxonomy` key (spec 1.28.0)
+- **Type change:** `DocumentRead`, `DocumentList`, `TaxonomyRead` and `TermRead` gain the required `referencedTerms`. A hand-written mock of one needs it to compile
+- Needs the API release with spec 1.28.0 for the new field type
+
 ## 1.6.0
 
 The `reference` field type, `referencedDocuments` and `findReferencedDocument`, and wire types synced to API spec 1.27.0. Calls written for 1.5.0 still compile and behave the same.

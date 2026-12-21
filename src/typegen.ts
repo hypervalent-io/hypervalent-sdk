@@ -71,7 +71,9 @@ export const FIELD_TYPE_MAPPINGS: Record<string, (atom: AtomInput) => string> = 
   tel: scalar('string'),
   slug: scalar('string'),
   // Document uuids, always an array (CMS-904): look each up in `referencedDocuments`.
-  reference: scalar('string')
+  reference: scalar('string'),
+  // Taxonomy term uuids, always an array (CMS-906): look each up in `referencedTerms`.
+  term: scalar('string')
 }
 
 /** The TS type of one atom's value, or null for a field type this SDK release has not heard of. */

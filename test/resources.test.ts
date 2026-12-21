@@ -1,4 +1,4 @@
-import { type ClientOptions, createClient, findReferencedDocument, isHypervalentError, resolveFieldMedia } from '../src'
+import { type ClientOptions, createClient, findReferencedDocument, findReferencedTerm, isHypervalentError, resolveFieldMedia } from '../src'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -483,6 +483,24 @@ describe('findReferencedDocument', () => {
     expect(findReferencedDocument(read, '00000000-0000-4000-8000-00000000000b')).toBeUndefined()
     expect(findReferencedDocument(read, '')).toBeUndefined()
     expect(findReferencedDocument({} as never, TARGET)).toBeUndefined()
+  })
+})
+
+describe('findReferencedTerm', () => {
+  const TERM = '00000000-0000-4000-8000-00000000000c'
+  const read = {
+    referencedTerms: [{ uuid: TERM, slug: 'news', title: 'News', description: null, icon: null, parentSlug: null, taxonomy: { uuid: 't', slug: 'topics', title: 'Topics' } }]
+  } as never
+
+  it('finds a term value\'s term by uuid, in any case', () => {
+    expect(findReferencedTerm(read, TERM)?.slug).toBe('news')
+    expect(findReferencedTerm(read, TERM.toUpperCase())?.taxonomy.slug).toBe('topics')
+  })
+
+  it('answers undefined for a uuid the read does not list', () => {
+    expect(findReferencedTerm(read, '00000000-0000-4000-8000-00000000000d')).toBeUndefined()
+    expect(findReferencedTerm(read, '')).toBeUndefined()
+    expect(findReferencedTerm({} as never, TERM)).toBeUndefined()
   })
 })
 
