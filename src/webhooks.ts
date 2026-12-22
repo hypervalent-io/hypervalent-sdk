@@ -76,6 +76,13 @@ export interface WebhookEvent {
   /** Absent on a stored delivery older than the field, because retries replay the stored body. */
   actor?: WebhookActor
   details: WebhookDetails
+  /**
+   * True on an event sent after the webhook resumed: it happened while the
+   * webhook was paused. Absent on every other delivery.
+   */
+  replayed?: true
+  /** On a replayed event, when the event happened, ISO 8601. `timestamp` is when the replayed delivery was created. */
+  occurredAt?: string
 }
 
 export interface VerifyWebhookOptions {

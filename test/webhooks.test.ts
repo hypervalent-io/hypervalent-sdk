@@ -70,6 +70,17 @@ describe('the shared vector', () => {
     await expect(verifyWebhook({ ...base, rawBody: pool.subarray(7, 7 + bytes.length) })).resolves.toBeTruthy()
   })
 
+  it('types a replayed event: replayed and occurredAt (API CMS-914)', async () => {
+    const body = JSON.stringify({ ...JSON.parse(vector.body), replayed: true, occurredAt: '2026-12-01T12:00:00Z' })
+    const event = await verifyWebhook({ ...base, rawBody: body, signature: sign(body, vector.timestamp) })
+    const replayed: true | undefined = event.replayed
+    const occurredAt: string | undefined = event.occurredAt
+    expect([replayed, occurredAt]).toEqual([true, '2026-12-01T12:00:00Z'])
+    // A live delivery carries neither.
+    const live = await verifyWebhook(base)
+    expect([live.replayed, live.occurredAt]).toEqual([undefined, undefined])
+  })
+
   it('still matches what Node signs', () => {
     expect(sign(vector.body, vector.timestamp)).toBe(vector.signature)
   })

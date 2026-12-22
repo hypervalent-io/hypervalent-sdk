@@ -2,6 +2,13 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.8.0
+
+Types for replayed webhook events. Calls written for 1.7.0 still compile and behave the same.
+
+- `WebhookEvent` gains the optional `replayed` (always `true` when present) and `occurredAt`. A webhook that resumes after a pause can send the events it missed; each carries `replayed: true`, `occurredAt` (when the event happened) and a `timestamp` from when it was sent. Live deliveries carry neither field
+- Needs the API release that replays missed webhook events for the fields to appear; the SDK reads deliveries from older releases unchanged
+
 ## 1.7.0
 
 The `term` field type, `referencedTerms` and `findReferencedTerm`, and wire types synced to API spec 1.28.0. Calls written for 1.6.0 still compile and behave the same.
