@@ -22,6 +22,7 @@ export type ApiErrorCode
     | 'BILLING_TERMINATED'
     | 'NOT_FOUND'
     | 'VALIDATION_ERROR'
+    | 'PUBLISH_CHECKS_FAILED'
     | 'SLUG_CONFLICT'
     | 'VERSION_LOCKED'
     | 'LIMIT_EXCEEDED'
