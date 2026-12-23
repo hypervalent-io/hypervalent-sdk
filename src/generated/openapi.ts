@@ -144,7 +144,7 @@ export interface paths {
         };
         /**
          * CSS custom-property export
-         * @description A stylesheet of custom properties per scheme (Material 3 roles), ready to link from a site. When a font-family set has web font URLs, the sheet starts with the rules that load them: an `@import` per stylesheet URL and an `@font-face` (with `font-display: swap`) per font file. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers a `text/plain` CSS comment. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`.
+         * @description A stylesheet of custom properties per scheme (Material 3 roles), ready to link from a site. When a font-family set has web font URLs, the sheet starts with the rules that load them: an `@import` per stylesheet URL and an `@font-face` (with `font-display: swap`) per font file. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers a `text/plain` CSS comment. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=60, s-maxage=300`), so switching it off reaches cached copies within about six minutes. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
          */
         get: operations["getDesignTokensCss"];
         put?: never;
@@ -164,7 +164,7 @@ export interface paths {
         };
         /**
          * W3C tokens.json export
-         * @description The published tokens in the W3C Design Tokens JSON format. Each color role's `$value` is the `light-standard` scheme's, and every scheme's value is in its `$extensions["com.atomic-cms.modes"]`. A font-family set that has web font URLs carries them in `$extensions["com.atomic-cms.font-urls"]`. A color role with schemes linked to a palette tone carries the links, scheme slug → `{ palette, tone }`, in `$extensions["com.atomic-cms.palette-tones"]`; its values are the resolved hex either way. Pass `scheme` for one scheme's values as plain `$value`s, the one-file-per-mode form Figma's variable import and Tokens Studio themes read. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers `{ "error": "Not found" }`, and an unknown `scheme` a 400 `VALIDATION_ERROR`. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`.
+         * @description The published tokens in the W3C Design Tokens JSON format. Each color role's `$value` is the `light-standard` scheme's, and every scheme's value is in its `$extensions["com.atomic-cms.modes"]`. A font-family set that has web font URLs carries them in `$extensions["com.atomic-cms.font-urls"]`. A color role with schemes linked to a palette tone carries the links, scheme slug → `{ palette, tone }`, in `$extensions["com.atomic-cms.palette-tones"]`; its values are the resolved hex either way. Pass `scheme` for one scheme's values as plain `$value`s, the one-file-per-mode form Figma's variable import and Tokens Studio themes read. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers `{ "error": "Not found" }`, and an unknown `scheme` a 400 `VALIDATION_ERROR`. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=60, s-maxage=300`), so switching it off reaches cached copies within about six minutes. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
          */
         get: operations["getDesignTokensW3C"];
         put?: never;
@@ -184,7 +184,7 @@ export interface paths {
         };
         /**
          * CSS export of a release
-         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan.
+         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=60, s-maxage=300`), so switching it off reaches cached copies within about six minutes. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
          */
         get: operations["getDesignTokensCssRelease"];
         put?: never;
@@ -204,7 +204,7 @@ export interface paths {
         };
         /**
          * W3C tokens.json of a release
-         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan. `scheme` answers one of the schemes the release was cut with.
+         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan. `scheme` answers one of the schemes the release was cut with. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=60, s-maxage=300`), so switching it off reaches cached copies within about six minutes. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
          */
         get: operations["getDesignTokensW3CRelease"];
         put?: never;
@@ -298,7 +298,7 @@ export interface paths {
         put?: never;
         /**
          * Publish a document
-         * @description Make the working version live — **visible on the public read API and therefore on the customer's site at once**. Idempotent: an already-published working version is left alone. Lock-checked like any save.
+         * @description Make the working version live — **visible on the public read API and therefore on the customer's site at once**. Idempotent: an already-published working version is left alone. Lock-checked like any save. The document type's publish checks run first: an empty required field or a text outside its length limits is a field that needs attention. When the type is set to block (`publishChecks: block`), such a publish is refused with 422 `PUBLISH_CHECKS_FAILED` and nothing changes; otherwise it publishes and the response lists those fields in `warnings`.
          */
         post: operations["publishDocument"];
         delete?: never;
@@ -783,7 +783,7 @@ export interface components {
             upgrade?: boolean;
             /** @description The entitlement slug a `FEATURE_DISABLED` refusal names. */
             feature?: string;
-            /** @description On `VALIDATION_ERROR` (422): one message per refused field, keyed by the field name as sent. */
+            /** @description On `VALIDATION_ERROR` (422): one message per refused field, keyed by the field name as sent. On `PUBLISH_CHECKS_FAILED` (422): the same messages as `issues`, under their top-level key (`content`, `rootAtoms`). */
             fields?: {
                 [key: string]: string;
             };
@@ -801,10 +801,14 @@ export interface components {
              * @description On `VERSION_LOCKED`: when the editor opened the version (the start of their current checkout).
              */
             heldSince?: string;
-            /** @description On a structure create's `VALIDATION_ERROR` (atoms, molecules, document types): every refusal with its exact path (`atoms[2].condition.when`, `content[0].children[1].uuid`). `fields` then carries the same messages under the top-level body key. */
+            /** @description On a structure create's `VALIDATION_ERROR` (atoms, molecules, document types): every refusal with its exact path (`atoms[2].condition.when`, `content[0].children[1].uuid`). `fields` then carries the same messages under the top-level body key. On `PUBLISH_CHECKS_FAILED` (422): every field that needs attention, as `PublishCheckIssue` (`atomSlug`, `label` and `rule` added). */
             issues?: {
                 path: string;
                 message: string;
+                atomSlug?: string | null;
+                label?: string;
+                /** @enum {string} */
+                rule?: "required" | "tooLong" | "tooShort";
             }[];
         };
         /** @description The nested shape middleware answers with — the token authenticator (401 `INVALID_API_TOKEN`, 403 `TOKEN_SCOPE_READ_ONLY`) and the raw design-token exports. Same fields as `Error`, one level down. */
@@ -1195,6 +1199,11 @@ export interface components {
             status: "draft" | "published";
             /** @enum {integer} */
             versioningEnabled: 0 | 1;
+            /**
+             * @description What a publish does while fields need attention (an empty required field, a text outside its length limits): `warn` publishes and lists them in `warnings`, `block` refuses with 422 `PUBLISH_CHECKS_FAILED`.
+             * @enum {string}
+             */
+            publishChecks: "warn" | "block";
             /** Format: date-time */
             dateCreated: string;
             /** Format: date-time */
@@ -1289,11 +1298,11 @@ export interface components {
              * @enum {boolean|integer}
              */
             multiple?: true | false | 0 | 1;
-            /** @description Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from); time / datetime `step` (minutes, 1–60: the picker's step); datetime `timeZone` (an IANA zone such as `America/Chicago`: the zone Studio works the offset out in; without it Studio offers a zone picker); reference `documentTypes` (document type slugs or uuids of this project the field may point at, stored as uuids; empty or absent = any type); term `taxonomy` (required — the slug or uuid of the one taxonomy of this project the field picks terms from, stored as its uuid; a taxonomy a term field names cannot be trashed or unpublished). Any other key is refused. */
+            /** @description Only the keys the field type reads: text / textarea `minLength`, `maxLength` (whole numbers of characters, counted in Unicode code points so an emoji is one; `minLength` ≤ `maxLength`; each item of a `multiple` field; a document draft may hold a value outside them, Studio flags it); select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from); time / datetime `step` (minutes, 1–60: the picker's step); datetime `timeZone` (an IANA zone such as `America/Chicago`: the zone Studio works the offset out in; without it Studio offers a zone picker); reference `documentTypes` (document type slugs or uuids of this project the field may point at, stored as uuids; empty or absent = any type); term `taxonomy` (required — the slug or uuid of the one taxonomy of this project the field picks terms from, stored as its uuid; a taxonomy a term field names cannot be trashed or unpublished). Any other key is refused. */
             fieldConfig?: {
                 [key: string]: unknown;
             };
-            /** @description A value of the field's shape: a string for text-like types (a safe link for `link`); for time, a 24-hour `"HH:MM"` (`00:00`–`23:59`); for datetime, an RFC 3339 date-time with an offset and `:00` seconds, such as `"2027-03-14T19:00:00-05:00"`, stored exactly as sent; for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ "token": "<slug>" }` naming one of the project's published colour roles; for token, `{ "token": "<slug>" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ "token": "<slug>" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video; an array of document uuids for reference, and of term uuids for term (one at most unless `multiple`). An array of those when `multiple`. */
+            /** @description A value of the field's shape: a string for text-like types (a safe link for `link`; for text / textarea, within `minLength` / `maxLength`); for time, a 24-hour `"HH:MM"` (`00:00`–`23:59`); for datetime, an RFC 3339 date-time with an offset and `:00` seconds, such as `"2027-03-14T19:00:00-05:00"`, stored exactly as sent; for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ "token": "<slug>" }` naming one of the project's published colour roles; for token, `{ "token": "<slug>" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ "token": "<slug>" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video; an array of document uuids for reference, and of term uuids for term (one at most unless `multiple`). An array of those when `multiple`. */
             defaultValue?: unknown;
         };
         MoleculeWrite: {
@@ -1333,6 +1342,12 @@ export interface components {
              * @enum {boolean|integer}
              */
             versioningEnabled?: true | false | 0 | 1;
+            /**
+             * @description What a publish of a document of this type does while fields need attention: `warn` publishes and reports them, `block` refuses. Switching to `block` unpublishes nothing; it applies from the next publish.
+             * @default warn
+             * @enum {string}
+             */
+            publishChecks?: "warn" | "block";
             /** @description The root atoms (top-level fields) of a document of this type. */
             atoms?: components["schemas"]["AtomBindingWrite"][];
             /** @description Published molecules a document's content tree may hold at the top level. */
@@ -1661,6 +1676,10 @@ export interface components {
             /** @description `light` / `dark` for color schemes. */
             mode?: string | null;
             contrastLevel?: string | number | null;
+            /** @description A custom colour scheme generated from its own colour: the source hex (`#c62828`). Every colour role's value for this scheme comes from the generator's sub-scheme for `mode` × `contrastLevel`. Empty for the six built-in schemes, which follow the project theme, and for a scheme coloured by hand. */
+            sourceColor?: string | null;
+            /** @description The M3 scheme variant a generated scheme uses (`tonalSpot`, `vibrant`, …). Read only when `sourceColor` is set. */
+            variant?: string | null;
             /** Format: date-time */
             dateCreated?: string;
             /** Format: date-time */
@@ -1909,6 +1928,17 @@ export interface components {
             icon: string | null;
             terms: components["schemas"]["TaggedTerm"][];
         };
+        /** @description A field that needs attention before a publish (`services/publish-checks.js`): an empty required field, or a text / textarea value outside its `minLength` / `maxLength`. A field hidden by its condition and a locked field are never listed. */
+        PublishCheckIssue: {
+            /** @description Where the field is, as a write addresses it: `rootAtoms.<atom uuid>` or `content[0].children[1].atoms.<slug>`. */
+            path: string;
+            atomSlug: string | null;
+            /** @description The field's title, as Studio shows it. */
+            label: string;
+            /** @enum {string} */
+            rule: "required" | "tooLong" | "tooShort";
+            message: string;
+        };
         /** @description One document with its version, tagged terms and referenced images. Every document write answers with this same shape (the working view), minus `poweredBy`. */
         DocumentRead: {
             document: components["schemas"]["Document"];
@@ -1919,6 +1949,8 @@ export interface components {
             referencedTokens: components["schemas"]["ReferencedToken"][];
             referencedDocuments: components["schemas"]["ReferencedDocument"][];
             referencedTerms: components["schemas"]["ReferencedTerm"][];
+            /** @description On a publish only, and only when there are some: the fields that needed attention when the version went live (the document type warns rather than blocks). */
+            warnings?: components["schemas"]["PublishCheckIssue"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
@@ -2036,7 +2068,7 @@ export interface components {
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
-        /** @description Body for creating or editing a taxonomy (`services/public-structure-write-service.js`) — `DocumentTypeWrite` without `taxonomies` (document types list the taxonomies they offer). */
+        /** @description Body for creating or editing a taxonomy (`services/public-structure-write-service.js`) — `DocumentTypeWrite` without `taxonomies` (document types list the taxonomies they offer) or `publishChecks` (a document type setting). */
         TaxonomyWrite: {
             title: string;
             titlePlural?: string;
@@ -3227,7 +3259,7 @@ export interface operations {
     getDesignTokensCss: {
         parameters: {
             query?: {
-                /** @description `draft` serves the **working set**: the tokens that are turned on, as saved in Studio now, whether or not they have been released. It needs a `read_write` token on a plan with API writes; any other caller asking for `draft` is refused with 403 (`TOKEN_SCOPE_READ_ONLY` for a `read` token, `FEATURE_DISABLED` when the plan has no API writes). Any other value is ignored. On a project that has never cut a release, or has stopped using releases, the plain URL already serves the working set. */
+                /** @description `draft` serves the **working set**: the tokens that are turned on, as saved in Studio now, whether or not they have been released. It needs a `read_write` token on a plan with API writes; any other caller asking for `draft` is refused: 401 `API_TOKEN_REQUIRED` with no token (even on a project with public design tokens), 403 `TOKEN_SCOPE_READ_ONLY` for a `read` token, 403 `FEATURE_DISABLED` when the plan has no API writes. Any other value is ignored. On a project that has never cut a release, or has stopped using releases, the plain URL already serves the working set. */
                 status?: "published" | "draft";
             };
             header?: never;
@@ -3250,7 +3282,7 @@ export interface operations {
                     "text/css": string;
                 };
             };
-            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). */
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). Also: with no credential, the project has not switched on public design tokens, or the request asks for `status=draft` (the same answer whether or not the org or project exists). */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -3313,7 +3345,7 @@ export interface operations {
             query?: {
                 /** @description A published color scheme slug (e.g. `dark-high`; list them with `GET …/design-token-schemes`). Each color role's `$value` becomes that scheme's value, inherited through `baseSchemeSlug` when the scheme has none of its own, and the document's root `$extensions["com.atomic-cms.scheme"]` names it. Every other token is the same in every scheme. */
                 scheme?: string;
-                /** @description `draft` serves the **working set**: the tokens that are turned on, as saved in Studio now, whether or not they have been released. It needs a `read_write` token on a plan with API writes; any other caller asking for `draft` is refused with 403 (`TOKEN_SCOPE_READ_ONLY` for a `read` token, `FEATURE_DISABLED` when the plan has no API writes). Any other value is ignored. On a project that has never cut a release, or has stopped using releases, the plain URL already serves the working set. */
+                /** @description `draft` serves the **working set**: the tokens that are turned on, as saved in Studio now, whether or not they have been released. It needs a `read_write` token on a plan with API writes; any other caller asking for `draft` is refused: 401 `API_TOKEN_REQUIRED` with no token (even on a project with public design tokens), 403 `TOKEN_SCOPE_READ_ONLY` for a `read` token, 403 `FEATURE_DISABLED` when the plan has no API writes. Any other value is ignored. On a project that has never cut a release, or has stopped using releases, the plain URL already serves the working set. */
                 status?: "published" | "draft";
             };
             header?: never;
@@ -3345,7 +3377,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). */
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). Also: with no credential, the project has not switched on public design tokens, or the request asks for `status=draft` (the same answer whether or not the org or project exists). */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -3437,7 +3469,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). */
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). Also: with no credential, the project has not switched on public design tokens, or the request asks for `status=draft` (the same answer whether or not the org or project exists). */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -3541,7 +3573,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). */
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). Also: with no credential, the project has not switched on public design tokens, or the request asks for `status=draft` (the same answer whether or not the org or project exists). */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -4303,7 +4335,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VALIDATION_ERROR` — the payload was refused; `fields` names each problem. Nothing was written. */
+            /** @description `VALIDATION_ERROR` — the payload was refused; `fields` names each problem. Nothing was written. Also: `PUBLISH_CHECKS_FAILED` — the document type blocks a publish while fields need attention; `issues` lists each by `path`, with `atomSlug`, `label`, `rule` (`required`, `tooLong` or `tooShort`) and `message`. Nothing was published. */
             422: {
                 headers: {
                     [name: string]: unknown;

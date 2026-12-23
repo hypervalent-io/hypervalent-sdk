@@ -2,6 +2,16 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.9.0
+
+Wire types synced to API spec 1.31.0. Calls written for 1.8.0 still compile and behave the same.
+
+- `DesignTokenScheme` gains the optional `sourceColor` and `variant`: a custom colour scheme generated from its own colour carries its source hex and M3 variant, and every colour role's value for it comes from the generator. Empty for the six built-in schemes and for a scheme coloured by hand (spec 1.31.0)
+- A document type's `publishChecks` (`warn` or `block`), the `PublishCheckIssue` shape, a publish's `warnings` and the 422 `PUBLISH_CHECKS_FAILED` refusal, which `ApiErrorCode` now names (spec 1.29.0)
+- Text and textarea fields document `minLength` / `maxLength` in `fieldConfig` (spec 1.28.1)
+- The design-token exports document that they answer with no token once a project switches on public design tokens (spec 1.30.0)
+- Needs the API releases with those specs for the fields to appear; the SDK reads older answers unchanged
+
 ## 1.8.0
 
 Types for replayed webhook events. Calls written for 1.7.0 still compile and behave the same.
