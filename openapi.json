@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Hypervalent Public API",
-    "version": "1.24.0",
+    "version": "1.26.0",
     "summary": "The token-authenticated content delivery and authoring API behind Hypervalent Studio.",
     "description": "Every route lives under `/orgs/{org_id}/projects/{projectSlug}/…` — the project is a **required path segment**, never a query\nparameter — except the two org-level discovery reads (`/token`, `/projects`). Authenticate with an organization API token\n(`atk_…`) in `Authorization: Bearer` or `X-API-Key`. Bodies are JSON with camelCase keys. Read responses for organizations\nwithout the `removeBranding` entitlement carry a `poweredBy` string. `GET /preview` is the exception: it takes only a\nStudio preview token (`hvp_…`).\n\nThis document is generated from the server's route table and token allow-list; the schemas are hand-authored beside\nthe shapers they describe. See https://docs.hypervalent.io/api/ for the guide.",
     "contact": {
@@ -451,7 +451,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -771,7 +771,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1195,7 +1195,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1514,7 +1514,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2494,7 +2494,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2897,7 +2897,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3236,7 +3236,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3410,7 +3410,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3584,7 +3584,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3758,7 +3758,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4079,7 +4079,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4381,7 +4381,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4908,7 +4908,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5362,7 +5362,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5682,7 +5682,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6246,7 +6246,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6616,7 +6616,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6791,7 +6791,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7130,7 +7130,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7304,7 +7304,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7478,7 +7478,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_TRASH_IN_USE.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_TRASH_IN_USE.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7652,7 +7652,7 @@
             }
           },
           "409": {
-            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
+            "description": "`VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8108,6 +8108,11 @@
             "type": "string",
             "format": "date-time",
             "description": "On `VERSION_LOCKED`: when the editor lock lapses."
+          },
+          "heldSince": {
+            "type": "string",
+            "format": "date-time",
+            "description": "On `VERSION_LOCKED`: when the editor opened the version (the start of their current checkout)."
           },
           "issues": {
             "type": "array",
@@ -9763,6 +9768,8 @@
               "range",
               "spacing",
               "date",
+              "time",
+              "datetime",
               "boolean",
               "icon",
               "link",
@@ -9800,10 +9807,10 @@
           "fieldConfig": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from). Any other key is refused."
+            "description": "Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from); time / datetime `step` (minutes, 1–60: the picker's step); datetime `timeZone` (an IANA zone such as `America/Chicago`: the zone Studio works the offset out in; without it Studio offers a zone picker). Any other key is refused."
           },
           "defaultValue": {
-            "description": "A value of the field's shape: a string for text-like types (a safe link for `link`); for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ \"token\": \"<slug>\" }` naming one of the project's published colour roles; for token, `{ \"token\": \"<slug>\" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ \"token\": \"<slug>\" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video. An array of those when `multiple`."
+            "description": "A value of the field's shape: a string for text-like types (a safe link for `link`); for time, a 24-hour `\"HH:MM\"` (`00:00`–`23:59`); for datetime, an RFC 3339 date-time with an offset and `:00` seconds, such as `\"2027-03-14T19:00:00-05:00\"`, stored exactly as sent; for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ \"token\": \"<slug>\" }` naming one of the project's published colour roles; for token, `{ \"token\": \"<slug>\" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ \"token\": \"<slug>\" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video. An array of those when `multiple`."
           }
         }
       },
@@ -11055,7 +11062,7 @@
             "format": "uuid"
           },
           "value": {
-            "description": "Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ \"token\": \"<slug>\" }`, and a token field `{ \"token\": \"<slug>\" }` — look the slug up in `referencedTokens`."
+            "description": "Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ \"token\": \"<slug>\" }`, and a token field `{ \"token\": \"<slug>\" }` — look the slug up in `referencedTokens`. A time field holds a 24-hour `\"HH:MM\"` (wall-clock time, no zone), and a datetime field an RFC 3339 date-time with its offset, such as `\"2027-03-14T19:00:00-05:00\"`, exactly as it was written."
           },
           "locked": {
             "type": "integer",
