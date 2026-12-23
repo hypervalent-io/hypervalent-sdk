@@ -1,4 +1,4 @@
-import { type ClientOptions, createClient, isHypervalentError, resolveFieldMedia } from '../src'
+import { type ClientOptions, createClient, findReferencedDocument, isHypervalentError, resolveFieldMedia } from '../src'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -465,6 +465,24 @@ describe('media', () => {
     await client(fakeFetch({})).project('p').settings.list()
     expect(spy.mock.calls.map(([ms]) => ms)).toEqual([15_000])
     spy.mockRestore()
+  })
+})
+
+describe('findReferencedDocument', () => {
+  const TARGET = '00000000-0000-4000-8000-00000000000a'
+  const read = {
+    referencedDocuments: [{ uuid: TARGET, slug: 'about', title: 'About', description: null, icon: null, datePublished: null, documentType: { uuid: 'd', slug: 'page', title: 'Page' } }]
+  } as never
+
+  it('finds a reference value\'s document by uuid, in any case', () => {
+    expect(findReferencedDocument(read, TARGET)?.slug).toBe('about')
+    expect(findReferencedDocument(read, TARGET.toUpperCase())?.slug).toBe('about')
+  })
+
+  it('answers undefined for a uuid the read does not list', () => {
+    expect(findReferencedDocument(read, '00000000-0000-4000-8000-00000000000b')).toBeUndefined()
+    expect(findReferencedDocument(read, '')).toBeUndefined()
+    expect(findReferencedDocument({} as never, TARGET)).toBeUndefined()
   })
 })
 

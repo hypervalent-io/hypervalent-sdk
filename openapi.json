@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Hypervalent Public API",
-    "version": "1.26.0",
+    "version": "1.27.0",
     "summary": "The token-authenticated content delivery and authoring API behind Hypervalent Studio.",
     "description": "Every route lives under `/orgs/{org_id}/projects/{projectSlug}/…` — the project is a **required path segment**, never a query\nparameter — except the two org-level discovery reads (`/token`, `/projects`). Authenticate with an organization API token\n(`atk_…`) in `Authorization: Bearer` or `X-API-Key`. Bodies are JSON with camelCase keys. Read responses for organizations\nwithout the `removeBranding` entitlement carry a `poweredBy` string. `GET /preview` is the exception: it takes only a\nStudio preview token (`hvp_…`).\n\nThis document is generated from the server's route table and token allow-list; the schemas are hand-authored beside\nthe shapers they describe. See https://docs.hypervalent.io/api/ for the guide.",
     "contact": {
@@ -2563,7 +2563,7 @@
         ],
         "operationId": "listDocuments",
         "summary": "List documents of a type",
-        "description": "One page of the document type's published documents, each with its active version's content and projected root atoms inline. The page's referenced images ship once in `referencedImages`, and the files and videos its file and video fields reference once in `referencedFiles`.",
+        "description": "One page of the document type's published documents, each with its active version's content and projected root atoms inline. The page's referenced images ship once in `referencedImages`, and the files and videos its file and video fields reference once in `referencedFiles`. The documents its reference fields point at ship once in `referencedDocuments` (one entry per document, no content), and each reference value lists only those.",
         "parameters": [
           {
             "name": "org_id",
@@ -2966,7 +2966,7 @@
         ],
         "operationId": "getDocument",
         "summary": "Get a document",
-        "description": "One document with its version, tagged taxonomy terms (with their content) and referenced images. Anything not published — or not existing — is a plain 404 to a read token.",
+        "description": "One document with its version, tagged taxonomy terms (with their content), referenced images, and the documents its reference fields point at (`referencedDocuments`: published ones only to a read token, drafts too with `status=draft`; a target that is not listed is also left out of the value). Anything not published — or not existing — is a plain 404 to a read token.",
         "parameters": [
           {
             "name": "org_id",
@@ -6315,7 +6315,7 @@
         ],
         "operationId": "getTaxonomy",
         "summary": "Get a taxonomy with a page of its terms",
-        "description": "The taxonomy plus one page of its terms, each with its active version's content inline. `modifiedSince` narrows the terms and their `count`, while the taxonomy's `termCount` stays its total.",
+        "description": "The taxonomy plus one page of its terms, each with its active version's content inline. `modifiedSince` narrows the terms and their `count`, while the taxonomy's `termCount` stays its total. The documents the terms' reference fields point at ship once in `referencedDocuments`.",
         "parameters": [
           {
             "name": "org_id",
@@ -6860,7 +6860,7 @@
         ],
         "operationId": "getTerm",
         "summary": "Get a term",
-        "description": "One term with its active version, hydrated like a document. `version` is `null` for a published term that never had a published version.",
+        "description": "One term with its active version, hydrated like a document (`referencedDocuments` included). `version` is `null` for a published term that never had a published version.",
         "parameters": [
           {
             "name": "org_id",
@@ -9777,7 +9777,8 @@
               "file",
               "email",
               "tel",
-              "slug"
+              "slug",
+              "reference"
             ]
           },
           "category": {
@@ -11062,7 +11063,7 @@
             "format": "uuid"
           },
           "value": {
-            "description": "Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ \"token\": \"<slug>\" }`, and a token field `{ \"token\": \"<slug>\" }` — look the slug up in `referencedTokens`. A time field holds a 24-hour `\"HH:MM\"` (wall-clock time, no zone), and a datetime field an RFC 3339 date-time with its offset, such as `\"2027-03-14T19:00:00-05:00\"`, exactly as it was written."
+            "description": "Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ \"token\": \"<slug>\" }`, and a token field `{ \"token\": \"<slug>\" }` — look the slug up in `referencedTokens`. A time field holds a 24-hour `\"HH:MM\"` (wall-clock time, no zone), and a datetime field an RFC 3339 date-time with its offset, such as `\"2027-03-14T19:00:00-05:00\"`, exactly as it was written. A reference field holds an array of document uuids in the author's order — look each up in `referencedDocuments`; the array is filtered to the documents this read may show, so a draft or trashed target never appears in it."
           },
           "locked": {
             "type": "integer",
@@ -11388,6 +11389,73 @@
           }
         }
       },
+      "ReferencedDocument": {
+        "type": "object",
+        "description": "A document named by a reference field's value (content or root atoms) — `shapeReferencedDocument` (`services/referenced-documents.js`). Depth 0: no content and no root atoms; read the document itself for those. Only documents this read may show are listed: the default (published) read lists published documents of a document type that is not in the trash; `?status=draft` (a read_write token) also lists drafts. The reference values are filtered the same way, so every uuid in a value is in this list.",
+        "required": [
+          "uuid",
+          "slug",
+          "title",
+          "description",
+          "icon",
+          "datePublished",
+          "documentType"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string",
+            "description": "The document's current slug: a slug change shows here on the next read, with no write to the referring document."
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "datePublished": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "documentType": {
+            "type": "object",
+            "required": [
+              "uuid",
+              "slug",
+              "title"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "uuid": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "Document": {
         "type": "object",
         "description": "The `document` half of a single document read — `shapePublicDocument` (`services/public-document-service.js`).",
@@ -11602,7 +11670,8 @@
           "taxonomies",
           "referencedImages",
           "referencedFiles",
-          "referencedTokens"
+          "referencedTokens",
+          "referencedDocuments"
         ],
         "properties": {
           "document": {
@@ -11640,6 +11709,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReferencedToken"
+            }
+          },
+          "referencedDocuments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferencedDocument"
             }
           },
           "poweredBy": {
@@ -11744,7 +11819,8 @@
           "documents",
           "referencedImages",
           "referencedFiles",
-          "referencedTokens"
+          "referencedTokens",
+          "referencedDocuments"
         ],
         "properties": {
           "documentType": {
@@ -11799,6 +11875,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReferencedToken"
+            }
+          },
+          "referencedDocuments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferencedDocument"
             }
           },
           "poweredBy": {
@@ -12220,7 +12302,8 @@
           "terms",
           "referencedImages",
           "referencedFiles",
-          "referencedTokens"
+          "referencedTokens",
+          "referencedDocuments"
         ],
         "properties": {
           "taxonomy": {
@@ -12277,6 +12360,12 @@
               "$ref": "#/components/schemas/ReferencedToken"
             }
           },
+          "referencedDocuments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferencedDocument"
+            }
+          },
           "poweredBy": {
             "type": "string",
             "description": "Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses."
@@ -12291,7 +12380,8 @@
           "version",
           "referencedImages",
           "referencedFiles",
-          "referencedTokens"
+          "referencedTokens",
+          "referencedDocuments"
         ],
         "properties": {
           "term": {
@@ -12338,6 +12428,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReferencedToken"
+            }
+          },
+          "referencedDocuments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferencedDocument"
             }
           },
           "poweredBy": {

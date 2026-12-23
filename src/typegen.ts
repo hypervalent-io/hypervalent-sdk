@@ -2,7 +2,7 @@ import type { ClientResources } from './resources'
 import type { AtomSchema, ContainerSchema, ProjectSchema } from './schema'
 
 import { HypervalentError } from './errors'
-import { MEDIA_TYPES } from './schema'
+import { ARRAY_FIELD_TYPES } from './schema'
 
 /** The fields of a catalog atom the mapping reads. */
 interface AtomInput {
@@ -69,7 +69,9 @@ export const FIELD_TYPE_MAPPINGS: Record<string, (atom: AtomInput) => string> = 
   file: scalar('string'),
   email: scalar('string'),
   tel: scalar('string'),
-  slug: scalar('string')
+  slug: scalar('string'),
+  // Document uuids, always an array (CMS-904): look each up in `referencedDocuments`.
+  reference: scalar('string')
 }
 
 /** The TS type of one atom's value, or null for a field type this SDK release has not heard of. */
@@ -77,7 +79,7 @@ export function fieldTsType(atom: AtomInput): string | null {
   const mapping = Object.hasOwn(FIELD_TYPE_MAPPINGS, atom.fieldType) ? FIELD_TYPE_MAPPINGS[atom.fieldType] : undefined
   if (!mapping) return null
   const type = mapping(atom)
-  if (MEDIA_TYPES.has(atom.fieldType) || Number(atom.multiple) === 1) return type.includes(' | ') ? `(${type})[]` : `${type}[]`
+  if (ARRAY_FIELD_TYPES.has(atom.fieldType) || Number(atom.multiple) === 1) return type.includes(' | ') ? `(${type})[]` : `${type}[]`
   return type
 }
 
