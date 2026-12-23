@@ -248,7 +248,7 @@ export interface paths {
         };
         /**
          * List documents of a type
-         * @description One page of the document type's published documents, each with its active version's content and projected root atoms inline. The page's referenced images ship once in `referencedImages`, and the files and videos its file and video fields reference once in `referencedFiles`. The documents its reference fields point at ship once in `referencedDocuments` (one entry per document, no content), and each reference value lists only those.
+         * @description One page of the document type's published documents, each with its active version's content and projected root atoms inline. The page's referenced images ship once in `referencedImages`, and the files and videos its file and video fields reference once in `referencedFiles`. The documents its reference fields point at ship once in `referencedDocuments` (one entry per document, no content), and each reference value lists only those; the terms its term fields name ship once in `referencedTerms` the same way.
          */
         get: operations["listDocuments"];
         put?: never;
@@ -272,7 +272,7 @@ export interface paths {
         };
         /**
          * Get a document
-         * @description One document with its version, tagged taxonomy terms (with their content), referenced images, and the documents its reference fields point at (`referencedDocuments`: published ones only to a read token, drafts too with `status=draft`; a target that is not listed is also left out of the value). Anything not published — or not existing — is a plain 404 to a read token.
+         * @description One document with its version, tagged taxonomy terms (with their content), referenced images, and the documents its reference fields point at (`referencedDocuments`: published ones only to a read token, drafts too with `status=draft`; a target that is not listed is also left out of the value), and the terms its term fields name (`referencedTerms`, filtered the same way). Anything not published — or not existing — is a plain 404 to a read token.
          */
         get: operations["getDocument"];
         put?: never;
@@ -590,7 +590,7 @@ export interface paths {
         };
         /**
          * Get a taxonomy with a page of its terms
-         * @description The taxonomy plus one page of its terms, each with its active version's content inline. `modifiedSince` narrows the terms and their `count`, while the taxonomy's `termCount` stays its total. The documents the terms' reference fields point at ship once in `referencedDocuments`.
+         * @description The taxonomy plus one page of its terms, each with its active version's content inline. `modifiedSince` narrows the terms and their `count`, while the taxonomy's `termCount` stays its total. The documents the terms' reference fields point at ship once in `referencedDocuments`, and the terms their term fields name in `referencedTerms`.
          */
         get: operations["getTaxonomy"];
         put?: never;
@@ -634,7 +634,7 @@ export interface paths {
         };
         /**
          * Get a term
-         * @description One term with its active version, hydrated like a document (`referencedDocuments` included). `version` is `null` for a published term that never had a published version.
+         * @description One term with its active version, hydrated like a document (`referencedDocuments` and `referencedTerms` included). `version` is `null` for a published term that never had a published version.
          */
         get: operations["getTerm"];
         put?: never;
@@ -1276,7 +1276,7 @@ export interface components {
              */
             status?: "draft" | "published";
             /** @enum {string} */
-            fieldType: "text" | "textarea" | "html" | "markdown" | "json" | "number" | "color" | "token" | "image" | "select" | "range" | "spacing" | "date" | "time" | "datetime" | "boolean" | "icon" | "link" | "video" | "file" | "email" | "tel" | "slug" | "reference";
+            fieldType: "text" | "textarea" | "html" | "markdown" | "json" | "number" | "color" | "token" | "image" | "select" | "range" | "spacing" | "date" | "time" | "datetime" | "boolean" | "icon" | "link" | "video" | "file" | "email" | "tel" | "slug" | "reference" | "term";
             /**
              * @description Editor layout: `style` atoms edit in the right rail, `content` / `media` in the canvas.
              * @default content
@@ -1289,11 +1289,11 @@ export interface components {
              * @enum {boolean|integer}
              */
             multiple?: true | false | 0 | 1;
-            /** @description Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from); time / datetime `step` (minutes, 1–60: the picker's step); datetime `timeZone` (an IANA zone such as `America/Chicago`: the zone Studio works the offset out in; without it Studio offers a zone picker). Any other key is refused. */
+            /** @description Only the keys the field type reads: select `options` (required — `[{ value, text?, selected? }]` or strings); number / range `min`, `max`, `step`; html `toolbar` (the toolbar switches, `headings: [1–6]`); image `dragDropEnabled`; image / file / video `maxFileSizeBytes`; token `tokenType` (required — `radius`, `elevation` or `typography`: the design-token type the field picks from); spacing `allowCustom` (default `true`; `false` limits every side to a step of the spacing scale); icon `iconSet` (`mdi` (the default) or `lucide`: the icon set the field picks from); time / datetime `step` (minutes, 1–60: the picker's step); datetime `timeZone` (an IANA zone such as `America/Chicago`: the zone Studio works the offset out in; without it Studio offers a zone picker); reference `documentTypes` (document type slugs or uuids of this project the field may point at, stored as uuids; empty or absent = any type); term `taxonomy` (required — the slug or uuid of the one taxonomy of this project the field picks terms from, stored as its uuid; a taxonomy a term field names cannot be trashed or unpublished). Any other key is refused. */
             fieldConfig?: {
                 [key: string]: unknown;
             };
-            /** @description A value of the field's shape: a string for text-like types (a safe link for `link`); for time, a 24-hour `"HH:MM"` (`00:00`–`23:59`); for datetime, an RFC 3339 date-time with an offset and `:00` seconds, such as `"2027-03-14T19:00:00-05:00"`, stored exactly as sent; for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ "token": "<slug>" }` naming one of the project's published colour roles; for token, `{ "token": "<slug>" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ "token": "<slug>" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video. An array of those when `multiple`. */
+            /** @description A value of the field's shape: a string for text-like types (a safe link for `link`); for time, a 24-hour `"HH:MM"` (`00:00`–`23:59`); for datetime, an RFC 3339 date-time with an offset and `:00` seconds, such as `"2027-03-14T19:00:00-05:00"`, stored exactly as sent; for icon, an icon name of the field's `iconSet`: `mdi-<name>` (Material Design Icons, e.g. `mdi-star`) or `lucide:<name>` (Lucide, e.g. `lucide:star`); for color, a CSS colour string or `{ "token": "<slug>" }` naming one of the project's published colour roles; for token, `{ "token": "<slug>" }` naming one of the project's published tokens of the field's `tokenType`; a number for number / range, within `min` / `max`; a boolean; one of the option values for select; `{ top?, right?, bottom?, left? }` for spacing, each side a number of pixels or `{ "token": "<slug>" }` naming one of the project's published spacing steps (steps only when `allowCustom` is `false`); an array of media uuids (or video URLs) for image / file / video; an array of document uuids for reference, and of term uuids for term (one at most unless `multiple`). An array of those when `multiple`. */
             defaultValue?: unknown;
         };
         MoleculeWrite: {
@@ -1711,7 +1711,7 @@ export interface components {
         ProjectedRootAtom: {
             /** Format: uuid */
             uuid: string;
-            /** @description Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ "token": "<slug>" }`, and a token field `{ "token": "<slug>" }` — look the slug up in `referencedTokens`. A time field holds a 24-hour `"HH:MM"` (wall-clock time, no zone), and a datetime field an RFC 3339 date-time with its offset, such as `"2027-03-14T19:00:00-05:00"`, exactly as it was written. A reference field holds an array of document uuids in the author's order — look each up in `referencedDocuments`; the array is filtered to the documents this read may show, so a draft or trashed target never appears in it. */
+            /** @description Any JSON value. An image field holds image uuid(s) — look them up in `referencedImages`. A file field holds media uuid(s) — look them up in `referencedFiles`; a non-uuid string there is an external URL written before file fields picked from the media library. A video field holds video uuid(s) — also in `referencedFiles` — and/or external video URLs (YouTube, Vimeo, …) as non-uuid strings. A color field holds a CSS colour string or `{ "token": "<slug>" }`, and a token field `{ "token": "<slug>" }` — look the slug up in `referencedTokens`. A time field holds a 24-hour `"HH:MM"` (wall-clock time, no zone), and a datetime field an RFC 3339 date-time with its offset, such as `"2027-03-14T19:00:00-05:00"`, exactly as it was written. A reference field holds an array of document uuids in the author's order — look each up in `referencedDocuments`; the array is filtered to the documents this read may show, so a draft or trashed target never appears in it. A term field holds an array of taxonomy term uuids in the author's order — look each up in `referencedTerms`, filtered the same way. */
             value: unknown;
             /** @enum {integer} */
             locked: 0 | 1;
@@ -1836,6 +1836,24 @@ export interface components {
                 title: string;
             };
         };
+        /** @description A taxonomy term named by a term field's value (content or root atoms) — `shapeReferencedTerm` (`services/referenced-terms.js`). Depth 0: no content and no root atoms; read the term itself for those. Only terms this read may show are listed: the default (published) read lists published terms of a taxonomy that is not in the trash; `?status=draft` (a read_write token) also lists draft terms. The term values are filtered the same way, so every uuid in a value is in this list. */
+        ReferencedTerm: {
+            /** Format: uuid */
+            uuid: string;
+            /** @description The term's current slug: a slug change shows here on the next read, with no write to the content that names it. */
+            slug: string;
+            title: string;
+            description: string | null;
+            icon: string | null;
+            /** @description The parent term's slug, or `null` for a top-level term — also `null` when the parent is not one this read may show (a draft parent on the published read). */
+            parentSlug: string | null;
+            taxonomy: {
+                /** Format: uuid */
+                uuid: string;
+                slug: string;
+                title: string;
+            };
+        };
         /** @description The `document` half of a single document read — `shapePublicDocument` (`services/public-document-service.js`). */
         Document: {
             /** Format: uuid */
@@ -1900,6 +1918,7 @@ export interface components {
             referencedFiles: components["schemas"]["ReferencedFile"][];
             referencedTokens: components["schemas"]["ReferencedToken"][];
             referencedDocuments: components["schemas"]["ReferencedDocument"][];
+            referencedTerms: components["schemas"]["ReferencedTerm"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
@@ -1946,6 +1965,7 @@ export interface components {
             referencedFiles: components["schemas"]["ReferencedFile"][];
             referencedTokens: components["schemas"]["ReferencedToken"][];
             referencedDocuments: components["schemas"]["ReferencedDocument"][];
+            referencedTerms: components["schemas"]["ReferencedTerm"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
@@ -2101,6 +2121,7 @@ export interface components {
             referencedFiles: components["schemas"]["ReferencedFile"][];
             referencedTokens: components["schemas"]["ReferencedToken"][];
             referencedDocuments: components["schemas"]["ReferencedDocument"][];
+            referencedTerms: components["schemas"]["ReferencedTerm"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };
@@ -2114,6 +2135,7 @@ export interface components {
             referencedFiles: components["schemas"]["ReferencedFile"][];
             referencedTokens: components["schemas"]["ReferencedToken"][];
             referencedDocuments: components["schemas"]["ReferencedDocument"][];
+            referencedTerms: components["schemas"]["ReferencedTerm"][];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
         };

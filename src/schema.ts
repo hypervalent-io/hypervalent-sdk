@@ -181,8 +181,8 @@ export interface TypedTermsResource<T extends SchemaTypes, C extends ContainerTy
 /** Always an array, `multiple` or not: the API stores them that way. */
 export const MEDIA_TYPES = new Set(['image', 'file', 'video'])
 
-/** The field types whose value is always an array: media, and document references (CMS-904). */
-export const ARRAY_FIELD_TYPES = new Set([...MEDIA_TYPES, 'reference'])
+/** The field types whose value is always an array: media, document references (CMS-904) and terms (CMS-906). */
+export const ARRAY_FIELD_TYPES = new Set([...MEDIA_TYPES, 'reference', 'term'])
 
 function refuse(message: string, fields: Record<string, string>): never {
   throw new HypervalentError({ status: 0, code: 'SCHEMA_VALIDATION', message, fields })

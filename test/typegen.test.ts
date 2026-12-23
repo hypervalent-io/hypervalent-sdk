@@ -113,7 +113,7 @@ describe('the field type mapping', () => {
 
   it('makes media an array whether or not it is multiple, and scalars only when multiple', () => {
     const atom = (fieldType: string, multiple: number | boolean) => ({ uuid: 'u', slug: 's', fieldType, multiple })
-    for (const type of ['image', 'file', 'video', 'reference']) expect(fieldTsType(atom(type, 0))).toBe('string[]')
+    for (const type of ['image', 'file', 'video', 'reference', 'term']) expect(fieldTsType(atom(type, 0))).toBe('string[]')
     expect(fieldTsType(atom('image', 1))).toBe('string[]')
     expect(fieldTsType(atom('text', 0))).toBe('string')
     expect(fieldTsType(atom('text', 1))).toBe('string[]')
