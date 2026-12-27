@@ -2,7 +2,7 @@
 // run `npm run generate`. `npm run check` fails when this file differs.
 
 /** The `info.version` of the OpenAPI document these types were generated from. */
-export const SPEC_VERSION = "1.31.0"
+export const SPEC_VERSION = "1.38.0"
 
 /** Every `operationId` in that document. */
 export const OPERATION_IDS = [
@@ -27,16 +27,19 @@ export const OPERATION_IDS = [
   "getDocument",
   "updateDocument",
   "publishDocument",
+  "scheduleDocument",
   "trashDocument",
   "unpublishDocument",
   "getDocumentType",
   "updateDocumentType",
+  "importContent",
   "listLibrary",
   "insertLibraryItems",
   "planLibraryInsert",
   "listMedia",
   "uploadMedia",
   "getMedia",
+  "importMedia",
   "listMolecules",
   "createMolecule",
   "getMolecule",

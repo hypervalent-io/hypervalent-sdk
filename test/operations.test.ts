@@ -36,6 +36,8 @@ const CALLS: Record<string, (site: ProjectResources, hv: ReturnType<typeof creat
   'documents.publish': s => s.documents('a b').publish('a b'),
   'documents.unpublish': s => s.documents('a b').unpublish('a b'),
   'documents.trash': s => s.documents('a b').trash('a b'),
+  'documents.schedule': s => s.documents('a b').schedule('a b', { publishAt: '2027-01-31T09:00:00Z' }),
+  'import': s => s.import({ dryRun: true, documents: [] }),
   'taxonomies.list': s => s.taxonomies.list(),
   'taxonomies.get': s => s.taxonomies.get('a b'),
   'taxonomies.create': s => s.taxonomies.create(BODY as never),
@@ -78,7 +80,8 @@ const CALLS: Record<string, (site: ProjectResources, hv: ReturnType<typeof creat
   'media.iterate': s => s.media.iterate(),
   'media.get': s => s.media.get('a b'),
   'media.upload': s => s.media.upload(new Blob(['x'])),
-  'media.uploadFromUrl': s => s.media.uploadFromUrl('https://example.test/a.png')
+  'media.uploadFromUrl': s => s.media.uploadFromUrl('https://example.test/a.png'),
+  'media.import': s => s.media.import([{ url: 'https://example.test/a.png' }])
 }
 
 /** Enough envelope for any walk to stop after one page. */

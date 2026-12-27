@@ -163,6 +163,7 @@ export interface TypedDocumentsResource<T extends SchemaTypes, C extends Contain
   update(slug: string, body: TypedWrite<Schemas['DocumentWrite'], T, C>, options?: CallOptions): Promise<TypedDocumentRead<T, C>>
   publish(slug: string, options?: CallOptions): Promise<TypedDocumentRead<T, C>>
   unpublish(slug: string, options?: CallOptions): Promise<TypedDocumentRead<T, C>>
+  schedule(slug: string, body: Schemas['DocumentSchedule'], options?: CallOptions): Promise<TypedDocumentRead<T, C>>
   trash(slug: string, options?: CallOptions): Promise<Answer<'trashDocument'>>
 }
 
@@ -408,7 +409,17 @@ export function typedProject<P extends { documents(slug: string): unknown, terms
   return {
     ...base,
     documents(doctype: string) {
-      return typedContent(schema, containerOf('doctype', schema.doctypes, doctype), base.documents(doctype) as UntypedContent, verify)
+      const container = containerOf('doctype', schema.doctypes, doctype)
+      const documents = base.documents(doctype) as UntypedContent & { schedule(slug: string, body: unknown, options?: CallOptions): Promise<unknown> }
+      const read = (answer: unknown) => readAnswer(contentReader(schema, container), answer)
+      return {
+        ...typedContent(schema, container, documents, verify),
+        async schedule(slug: string, body: unknown, options?: CallOptions) {
+          assertWriteAllowed('POST')
+          await verify(options?.signal)
+          return read(await documents.schedule(slug, body, options))
+        }
+      }
     },
     terms(taxonomy: string) {
       return typedContent(schema, containerOf('taxonomy', schema.taxonomies, taxonomy), base.terms(taxonomy) as UntypedContent, verify)

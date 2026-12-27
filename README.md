@@ -44,11 +44,13 @@ catch (err) {
 | `hv` | `whoami()`, `orgToken()`, `project(slug?)`, `request()` |
 | `hv.projects` | `list()`, `pages()`, `iterate()` |
 | `site.documents(doctype)`, `site.terms(taxonomy)` | `list()`, `pages()`, `iterate()`, `get()`, `create()`, `update()`, `publish()`, `unpublish()`, `trash()` |
+| `site.documents(doctype)` only | `schedule(slug, { publishAt, unpublishAt })` |
+| `site.import(body)` | Creates or updates up to 100 terms and documents in one request; `dryRun: true` writes nothing |
 | `site.doctypes`, `site.taxonomies`, `site.atoms`, `site.molecules` | `list()`, `get()`, `create()`, `update()` |
 | `site.settings` | `list()`, `get()` |
 | `site.designTokens` | `list()`, `update()`, `schemes()`, `theme()`, `updateTheme()`, `css()`, `w3c()` |
 | `site.library` | `list()`, `plan(items)`, `insert(items)` |
-| `site.media` | `list()`, `pages()`, `iterate()`, `get(uuid)`, `upload(files)`, `uploadFromUrl(url)` |
+| `site.media` | `list()`, `pages()`, `iterate()`, `get(uuid)`, `upload(files)`, `uploadFromUrl(url)`, `import(items)` |
 
 Each method answers the API's response body as is, and takes the route's query parameters as the API spells them (`status`, `token_type`) plus `signal` and `timeoutMs`. Slugs are URL-encoded for you. A slug that is empty, `.` or `..` is a `TypeError`, because a URL parser would turn it into another route.
 

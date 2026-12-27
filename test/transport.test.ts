@@ -212,6 +212,21 @@ describe('HypervalentError', () => {
     expect(err.details?.max).toBe(3)
   })
 
+  it('reads a freeze refusal, with a null end for a freeze that holds until lifted', async () => {
+    const f = fakeFetch(() => json(409, { status: 409, code: 'VERSION_FROZEN', message: 'Frozen', frozenUntil: null, frozenBy: { name: 'Ada' } }))
+    const err = await failure(client(f).request('POST', '/x'))
+    expect(err).toMatchObject({ code: 'VERSION_FROZEN', frozenUntil: null, frozenBy: { name: 'Ada' } })
+    expect('items' in err).toBe(false)
+  })
+
+  it('reads the failed items of a refused bulk import', async () => {
+    const items = [{ kind: 'document', index: 0, slug: 'a', code: 'VALIDATION_ERROR', message: 'Bad', fields: { title: 'required' } }]
+    const f = fakeFetch(() => json(422, { status: 422, code: 'IMPORT_INVALID', message: 'Refused', items }))
+    const err = await failure(client(f).request('POST', '/x'))
+    expect(err).toMatchObject({ status: 422, code: 'IMPORT_INVALID', items })
+    expect('frozenUntil' in err).toBe(false)
+  })
+
   it('reads the nested envelope the same way', async () => {
     const f = fakeFetch(() => json(403, {
       error: { status: 403, code: 'FEATURE_DISABLED', message: 'No', feature: 'apiTokensWrite', requiredPlan: 'team', upgrade: true }

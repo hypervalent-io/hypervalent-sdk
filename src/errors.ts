@@ -1,3 +1,8 @@
+import type { components } from './generated/openapi'
+
+/** One refused item of a bulk import, as a 422 `IMPORT_INVALID` lists it. */
+export type ImportFailure = components['schemas']['ContentImportFailure']
+
 /** Codes the SDK itself assigns, for failures the API never got to describe. */
 export type SdkErrorCode
   = | 'TIMEOUT'
@@ -25,8 +30,14 @@ export type ApiErrorCode
     | 'PUBLISH_CHECKS_FAILED'
     | 'SLUG_CONFLICT'
     | 'VERSION_LOCKED'
+    | 'VERSION_FROZEN'
+    | 'IMPORT_INVALID'
+    | 'SCHEDULE_NOT_DRAFT'
+    | 'SCHEDULE_NEEDS_PUBLISH'
+    | 'SCHEDULE_NOT_SET'
     | 'LIMIT_EXCEEDED'
     | 'UNSUPPORTED_MEDIA_TYPE'
+    | 'FILE_TOO_LARGE'
     | 'EMPTY_FILE'
     | 'UPLOAD_FAILED'
     | 'RATE_LIMITED'
@@ -49,6 +60,9 @@ export interface HypervalentErrorInit {
   issues?: { path: string, message: string }[]
   holder?: { name?: string }
   expiresAt?: string
+  frozenUntil?: string | null
+  frozenBy?: { name?: string } | null
+  items?: ImportFailure[]
   retryAfterSeconds?: number
   details?: Record<string, unknown>
 }
@@ -73,6 +87,12 @@ export class HypervalentError extends Error {
   declare readonly issues?: { path: string, message: string }[]
   declare readonly holder?: { name?: string }
   declare readonly expiresAt?: string
+  /** On `VERSION_FROZEN`: when the freeze ends, or `null` when it holds until someone lifts it in Studio. */
+  declare readonly frozenUntil?: string | null
+  /** On `VERSION_FROZEN`: who froze the version, or `null` when that account is gone. */
+  declare readonly frozenBy?: { name?: string } | null
+  /** On `IMPORT_INVALID`: every item of a bulk import that was refused. Nothing was written. */
+  declare readonly items?: ImportFailure[]
   declare readonly retryAfterSeconds?: number
   /** The API's whole error envelope, including fields the SDK does not name. */
   declare readonly details?: Record<string, unknown>
@@ -90,6 +110,9 @@ export class HypervalentError extends Error {
     if (init.issues !== undefined) this.issues = init.issues
     if (init.holder !== undefined) this.holder = init.holder
     if (init.expiresAt !== undefined) this.expiresAt = init.expiresAt
+    if (init.frozenUntil !== undefined) this.frozenUntil = init.frozenUntil
+    if (init.frozenBy !== undefined) this.frozenBy = init.frozenBy
+    if (init.items !== undefined) this.items = init.items
     if (init.retryAfterSeconds !== undefined) this.retryAfterSeconds = init.retryAfterSeconds
     if (init.details !== undefined) this.details = init.details
   }
@@ -155,6 +178,9 @@ export function errorFromResponse(status: number, retryAfter: string | null, tex
     if (Array.isArray(envelope.issues)) init.issues = envelope.issues
     if (isObject(envelope.holder)) init.holder = envelope.holder
     if (typeof envelope.expiresAt === 'string') init.expiresAt = envelope.expiresAt
+    if (typeof envelope.frozenUntil === 'string' || envelope.frozenUntil === null) init.frozenUntil = envelope.frozenUntil
+    if (isObject(envelope.frozenBy) || envelope.frozenBy === null) init.frozenBy = envelope.frozenBy
+    if (Array.isArray(envelope.items)) init.items = envelope.items as ImportFailure[]
   }
   // Any 429, from our limiters or an edge in front of them.
   if (status === 429) {
