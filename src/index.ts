@@ -4,6 +4,7 @@ export {
   HypervalentError,
   type HypervalentErrorCode,
   type HypervalentErrorInit,
+  type ImportFailure,
   isHypervalentError,
   type SdkErrorCode
 } from './errors'

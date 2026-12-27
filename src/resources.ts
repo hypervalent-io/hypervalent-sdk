@@ -61,6 +61,12 @@ export interface DocumentsResource extends Paged<'listDocuments', Schemas['Liste
   update(slug: string, body: Schemas['DocumentWrite'], options?: CallOptions): Promise<Answer<'updateDocument'>>
   publish(slug: string, options?: CallOptions): Promise<Answer<'publishDocument'>>
   unpublish(slug: string, options?: CallOptions): Promise<Answer<'unpublishDocument'>>
+  /**
+   * Sets, changes or clears when the document is published and unpublished. Send at least one
+   * of `publishAt` and `unpublishAt`: a key left out keeps its stored date, `null` clears it.
+   * Refusals are 409 `SCHEDULE_NOT_DRAFT`, `SCHEDULE_NEEDS_PUBLISH` and `SCHEDULE_NOT_SET`.
+   */
+  schedule(slug: string, body: Schemas['DocumentSchedule'], options?: CallOptions): Promise<Answer<'scheduleDocument'>>
   trash(slug: string, options?: CallOptions): Promise<Answer<'trashDocument'>>
 }
 
@@ -85,6 +91,12 @@ export type MediaUploaded = Required<Pick<Schemas['MediaUploadResult'], 'images'
 export interface ProjectResources {
   documents(doctype: string): DocumentsResource
   terms(taxonomy: string): TermsResource
+  /**
+   * Creates or updates up to 100 terms and documents in one request, matched by slug, so the
+   * same body can be sent again. All or nothing: one refused item refuses the request with 422
+   * `IMPORT_INVALID`, whose `items` names each failed item. `dryRun: true` writes nothing.
+   */
+  import(body: Schemas['ContentImport'], options?: CallOptions): Promise<Answer<'importContent'>>
   doctypes: {
     list(options?: ReadOptions<'listDocumentTypes'>): Promise<Answer<'listDocumentTypes'>>
     get(slug: string, options?: ReadOptions<'getDocumentType'>): Promise<Answer<'getDocumentType'>>
@@ -144,6 +156,11 @@ export interface ProjectResources {
     upload(files: Blob | readonly Blob[], options?: UploadOptions): Promise<MediaUploaded>
     /** The server fetches `url`. `timeoutMs` defaults to 60000. */
     uploadFromUrl(url: string, options?: UploadOptions): Promise<Required<Pick<Schemas['MediaUploadResult'], 'image'>>>
+    /**
+     * The server fetches up to 20 URLs and answers each on its own: an item has an `image` or
+     * an `error`, so one refused URL does not refuse the others. `timeoutMs` defaults to 60000.
+     */
+    import(items: Schemas['MediaImport']['items'], options?: CallOptions): Promise<Answer<'importMedia'>>
   }
 }
 
@@ -272,7 +289,9 @@ function projectResources(request: RequestFn, projectSlug: ProjectSlugFn): Proje
       const base = `/doctypes/${segment('doctype', doctype)}/documents`
       return {
         ...paged<'listDocuments', Schemas['ListedDocument']>(options => get(() => base, options), page => page.documents),
-        ...content(base)
+        ...content(base),
+        schedule: (slug: string, body: Schemas['DocumentSchedule'], options?: CallOptions) =>
+          post(() => `${base}/${segment('slug', slug)}/schedule`, body, options)
       } as DocumentsResource
     },
     terms(taxonomy) {
@@ -282,6 +301,7 @@ function projectResources(request: RequestFn, projectSlug: ProjectSlugFn): Proje
         ...content(`${parent}/terms`)
       } as TermsResource
     },
+    import: (body, options) => post(() => '/import', body, options),
     doctypes: structure<Answer<'listDocumentTypes'>, Answer<'getDocumentType'>, Answer<'createDocumentType'>, Answer<'updateDocumentType'>, Schemas['DocumentTypeWrite']>('/doctypes'),
     taxonomies: structure<Answer<'listTaxonomies'>, Answer<'getTaxonomy'>, Answer<'createTaxonomy'>, Answer<'updateTaxonomy'>, Schemas['TaxonomyWrite']>('/taxonomies'),
     atoms: structure<Answer<'listAtoms'>, Answer<'getAtom'>, Answer<'createAtom'>, Answer<'updateAtom'>, Schemas['AtomWrite']>('/atoms'),
@@ -318,7 +338,8 @@ function projectResources(request: RequestFn, projectSlug: ProjectSlugFn): Proje
       },
       uploadFromUrl(url, { title, alt, ...options } = {}) {
         return post(() => '/media', { url, title, alt }, mediaOptions(options))
-      }
+      },
+      import: (items, options = {}) => post(() => '/media/import', { items }, mediaOptions(options))
     }
   }
 }

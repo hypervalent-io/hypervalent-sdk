@@ -325,6 +325,15 @@ describe('a client with a schema', () => {
     expect(await docs.trash('a')).toEqual({ trashed: true })
   })
 
+  it('maps the document a schedule answers, on its own route', async () => {
+    const { fetch, sent } = api()
+    const doc = await typed(fetch).project().documents('post').schedule('a', { publishAt: '2027-01-31T09:00:00Z' })
+    expect(doc.version.rootAtoms['text-field']).toBe('Hello')
+    const call = sent.at(-1)!
+    expect(call.method).toBe('POST')
+    expect(call.path.endsWith('/documents/a/schedule')).toBe(true)
+  })
+
   it('checks the project once per client, before the first content call only', async () => {
     const { fetch, sent } = api()
     const hv = typed(fetch)
@@ -341,6 +350,7 @@ describe('a client with a schema', () => {
       await expect(docs.create({ title: 'x', rootAtoms: { 'text-field': 'Hi' } })).rejects.toMatchObject({ status: 0, code: 'SCHEMA_PROJECT_MISMATCH' })
       await expect(docs.get('a')).rejects.toMatchObject({ code: 'SCHEMA_PROJECT_MISMATCH' })
       await expect(docs.publish('a')).rejects.toMatchObject({ code: 'SCHEMA_PROJECT_MISMATCH' })
+      await expect(docs.schedule('a', { publishAt: null })).rejects.toMatchObject({ code: 'SCHEMA_PROJECT_MISMATCH' })
       await expect(docs.iterate().next()).rejects.toMatchObject({ code: 'SCHEMA_PROJECT_MISMATCH' })
       expect(sent.every(call => call.path.endsWith('/projects') && call.method === 'GET')).toBe(true)
     })

@@ -19,7 +19,9 @@ export const OPERATION_METHODS = {
   updateDocument: ['documents.update'],
   publishDocument: ['documents.publish'],
   unpublishDocument: ['documents.unpublish'],
+  scheduleDocument: ['documents.schedule'],
   trashDocument: ['documents.trash'],
+  importContent: ['import'],
 
   // The API has no term list: a taxonomy read carries the page of terms.
   getTaxonomy: ['taxonomies.get', 'terms.list', 'terms.pages', 'terms.iterate'],
@@ -70,6 +72,7 @@ export const OPERATION_METHODS = {
   listMedia: ['media.list', 'media.pages', 'media.iterate'],
   getMedia: ['media.get'],
   uploadMedia: ['media.upload', 'media.uploadFromUrl'],
+  importMedia: ['media.import'],
 
   // The site preview read (spec 1.21.0) takes a Studio preview token
   // (`hvp_…`), not the client's `atk_` token, so it has no client method.

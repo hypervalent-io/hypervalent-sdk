@@ -307,6 +307,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orgs/{org_id}/projects/{projectSlug}/doctypes/{doctypeSlug}/documents/{slug}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Schedule a document
+         * @description Set, change or clear the publish schedule of the working version. `publishAt` is when a draft goes live: it publishes the version and the document, exactly as `…/publish` would, within a minute or two of that time, and the document type's publish checks run then. `unpublishAt` is when the document goes back to draft and leaves the public read API; it needs a published working version, or a `publishAt` it is later than. Both are ISO 8601 date-times with a zone, in the future and at most five years ahead. A key the body leaves out keeps its stored date and `null` clears it; clearing the last date cancels the schedule. The run acts as this token: if the token is revoked, expired or no longer `read_write` when a date falls due, nothing is published and the schedule is removed. A scheduled publish that the document type's checks block is removed the same way and recorded as a `schedule.failed` event. Publishing the draft yourself before `publishAt` drops that date. Answers the working view, which carries `schedule` while one is set.
+         */
+        post: operations["scheduleDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orgs/{org_id}/projects/{projectSlug}/doctypes/{doctypeSlug}/documents/{slug}/trash": {
         parameters: {
             query?: never;
@@ -365,6 +385,26 @@ export interface paths {
          * @description Edit a document type in the working view. Every key of `DocumentTypeWrite` is optional; `atoms`, `supports`, `taxonomies` and `content` each REPLACE the stored list or tree when sent. Existing documents keep their stored values; a root atom removed from `atoms` drops out of their reads. Unpublishing a document type that documents use is 409 `CANNOT_DRAFT_IN_USE`. Answers the working-view read.
          */
         post: operations["updateDocumentType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{org_id}/projects/{projectSlug}/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import documents and terms in bulk
+         * @description Create or update up to 100 taxonomy terms and documents in one request, for a migration. **All or nothing**: every item is checked first, with the same rules as the single-item writes, and one refused item refuses the whole request with 422 `IMPORT_INVALID`, whose `items` names each failed item, its `code` and its `fields`. Otherwise terms, then documents, are written in one transaction. Items are matched by `slug` (a document's within its document type, a term's within the project): an existing one is updated, a new one is created, and one that changes nothing is `unchanged` and writes nothing, so a rerun of the same file is safe. `status: published` publishes the item (a `block` document type's publish checks can refuse it); anything else creates a draft and leaves an existing item's status alone. The import never unpublishes or trashes. An update follows the editor's rule: a published version of a versioned type gets a new version rather than being overwritten. A document is tagged by term uuid (`taxonomyTerms`) or by `{ taxonomy, slug }` (`terms`), which may name a term the same request creates. `dryRun: true` answers the same result without writing. Document types, taxonomies and the fields they bind are not created here. One `content.import` activity event is recorded per request that wrote, not one per item.
+         */
+        post: operations["importContent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -446,7 +486,7 @@ export interface paths {
         put?: never;
         /**
          * Upload an image, file or video
-         * @description Upload one or more images, files or videos as `multipart/form-data` (`file` / `files` + `title` / `alt`), or one by public URL as JSON `{ url }` fetched server-side. Same ingest pipeline as Studio: content sniffing, a type allow-list (by default JPEG, PNG, WebP, GIF, AVIF and SVG images, PDF, Word, Excel and PowerPoint documents, zip, CSV and plain text, and MP4, WebM and MOV videos), SVG sanitizing, sha256 de-duplication, the plan's storage cap (403 `LIMIT_EXCEEDED`) and async thumbnails for images (files and videos have none, and no `width` / `height`). Per-file size caps, by default 20 MiB for images and files and 30 MiB for videos; a file over its cap is 413 `FILE_TOO_LARGE`. Use the returned `uuid` in an image field (images only), a file field, or a video field (videos only).
+         * @description Upload one or more images, files or videos as `multipart/form-data` (`file` / `files` + `title` / `alt`), or one by public URL as JSON `{ url }` fetched server-side. Same ingest pipeline as Studio: content sniffing, a type allow-list (by default JPEG, PNG, WebP, GIF, AVIF, TIFF and SVG images, PDF, Word, Excel and PowerPoint documents, zip, CSV and plain text, and MP4, WebM and MOV videos), SVG sanitizing, sha256 de-duplication, the plan's storage cap (403 `LIMIT_EXCEEDED`) and async thumbnails for images (files and videos have none, and no `width` / `height`). A TIFF is stored untouched (`originalUrl`) with a WebP web version made at upload, which is what `cdnUrl`, the thumbnails and the presets serve; a TIFF that cannot be read, or of more than 100 megapixels, is 415 `UNSUPPORTED_MEDIA_TYPE`. Per-file size caps, by default 20 MiB for images and files and 30 MiB for videos and TIFFs; a file over its cap is 413 `FILE_TOO_LARGE`. Use the returned `uuid` in an image field (images only), a file field, or a video field (videos only).
          */
         post: operations["uploadMedia"];
         delete?: never;
@@ -469,6 +509,26 @@ export interface paths {
         get: operations["getMedia"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{org_id}/projects/{projectSlug}/media/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import media by URL
+         * @description Fetch up to 20 public URLs server-side and store each through the same pipeline as `POST …/media`, for a migration. **Each item is reported on its own**: the request answers 200 with one entry per URL, an `image` for a stored or already-stored asset and an `error` for one that was refused, and one failure does not undo the others. A URL whose bytes the project already has answers the existing asset with `deduped: true`, so running the same list again stores nothing twice. A new file that would take the organization over its plan's storage cap is that item's `LIMIT_EXCEEDED`; a file already stored costs nothing, so a rerun works at the cap. A malformed request, or more than 20 items, is 422 `VALIDATION_ERROR` and nothing is fetched.
+         */
+        post: operations["importMedia"];
         delete?: never;
         options?: never;
         head?: never;
@@ -801,6 +861,22 @@ export interface components {
              * @description On `VERSION_LOCKED`: when the editor opened the version (the start of their current checkout).
              */
             heldSince?: string;
+            /**
+             * Format: date-time
+             * @description On `VERSION_FROZEN` (409): when the version was frozen.
+             */
+            frozenAt?: string;
+            /**
+             * Format: date-time
+             * @description On `VERSION_FROZEN`: when the freeze ends, or `null` when it holds until someone lifts it in Studio.
+             */
+            frozenUntil?: string | null;
+            /** @description On `VERSION_FROZEN`: the display name of the member who froze the version — never their email or id. `null` when their account is gone. */
+            frozenBy?: {
+                name?: string;
+            } | null;
+            /** @description On `IMPORT_INVALID` (422): every item of a bulk import that was refused. Nothing of the request was written. */
+            items?: components["schemas"]["ContentImportFailure"][];
             /** @description On a structure create's `VALIDATION_ERROR` (atoms, molecules, document types): every refusal with its exact path (`atoms[2].condition.when`, `content[0].children[1].uuid`). `fields` then carries the same messages under the top-level body key. On `PUBLISH_CHECKS_FAILED` (422): every field that needs attention, as `PublishCheckIssue` (`atomSlug`, `label` and `rule` added). */
             issues?: {
                 path: string;
@@ -1739,18 +1815,28 @@ export interface components {
             /** @description The binding's visibility condition, `null` when it has none. */
             condition: Record<string, never> | string | null;
         };
-        /** @description The public image shape — `shapePublicImage` (`routes/media.js`). `cdnUrl` and the thumbnails are absolute CDN URLs. */
+        /** @description The public image shape — `shapePublicImage` (`routes/media.js`). `cdnUrl` and the thumbnails are absolute URLs: permanent CDN addresses for `public` media, signed ones that expire at `urlExpiresAt` for `private` media. */
         Image: {
             /** Format: uuid */
             uuid: string;
             title: string | null;
             alt: string | null;
+            /** @description The credit or attribution set on the item in the media library (for example the photographer or agency), to show beside it. An empty string when none is set. */
+            credit: string;
             mime: string;
             sizeBytes: number;
             width: number | null;
             height: number | null;
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @description The address to show the media from. The stored file itself, except for a TIFF (`mime` `image/tiff`): browsers do not show TIFF, so this is its WebP web version, at most 2560 px wide.
+             */
             cdnUrl: string;
+            /**
+             * Format: uri
+             * @description The stored file, byte for byte as it was uploaded: the address to download it from. The same as `cdnUrl` for everything but a TIFF.
+             */
+            originalUrl: string;
             /**
              * Format: uri
              * @description `null` until the async thumbnail job has run.
@@ -1758,7 +1844,7 @@ export interface components {
             thumb256Url: string | null;
             /** Format: uri */
             thumb1024Url: string | null;
-            /** @description The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`. */
+            /** @description The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. A TIFF's presets are resized from its web version, never from the TIFF. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images, `private` media) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`. */
             presets: {
                 /** Format: uri */
                 sm: string;
@@ -1769,6 +1855,16 @@ export interface components {
                 /** Format: uri */
                 xl: string;
             };
+            /**
+             * @description `public`: the URLs are permanent CDN addresses. `private`: nothing serves the media without a signature, so every URL here is signed and stops working at `urlExpiresAt`.
+             * @enum {string}
+             */
+            visibility: "public" | "private";
+            /**
+             * Format: date-time
+             * @description When the URLs in this object stop working, for `private` media; `null` for `public` media, whose URLs do not expire. Do not store a signed URL: store the `uuid` and read it again. Each read answers fresh URLs.
+             */
+            urlExpiresAt: string | null;
             /** Format: date-time */
             dateCreated: string;
             /** @description `true` when an upload matched an existing image by content hash and the existing row was returned. A match in the trash is restored first. */
@@ -1780,12 +1876,22 @@ export interface components {
             uuid: string;
             title: string | null;
             alt: string | null;
+            /** @description The credit or attribution set on the item in the media library (for example the photographer or agency), to show beside it. An empty string when none is set. */
+            credit: string;
             mime: string;
             sizeBytes: number;
             width: number | null;
             height: number | null;
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @description The address to show the media from. The stored file itself, except for a TIFF (`mime` `image/tiff`): browsers do not show TIFF, so this is its WebP web version, at most 2560 px wide.
+             */
             cdnUrl: string;
+            /**
+             * Format: uri
+             * @description The stored file, byte for byte as it was uploaded: the address to download it from. The same as `cdnUrl` for everything but a TIFF.
+             */
+            originalUrl: string;
             /**
              * Format: uri
              * @description `null` until the async thumbnail job has run.
@@ -1793,7 +1899,7 @@ export interface components {
             thumb256Url: string | null;
             /** Format: uri */
             thumb1024Url: string | null;
-            /** @description The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`. */
+            /** @description The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. A TIFF's presets are resized from its web version, never from the TIFF. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images, `private` media) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`. */
             presets: {
                 /** Format: uri */
                 sm: string;
@@ -1804,10 +1910,20 @@ export interface components {
                 /** Format: uri */
                 xl: string;
             };
+            /**
+             * @description `public`: the URLs are permanent CDN addresses. `private`: nothing serves the media without a signature, so every URL here is signed and stops working at `urlExpiresAt`.
+             * @enum {string}
+             */
+            visibility: "public" | "private";
+            /**
+             * Format: date-time
+             * @description When the URLs in this object stop working, for `private` media; `null` for `public` media, whose URLs do not expire. Do not store a signed URL: store the `uuid` and read it again. Each read answers fresh URLs.
+             */
+            urlExpiresAt: string | null;
             /** Format: date-time */
             dateCreated: string;
         };
-        /** @description A media-library file or video referenced by a version's file or video fields (content or root atoms) — `shapeReferencedFile` (`queries/images/cast-image-row.js`). `url` is the absolute CDN URL. */
+        /** @description A media-library file or video referenced by a version's file or video fields (content or root atoms) — `shapeReferencedFile` (`queries/images/cast-image-row.js`). `url` is the absolute URL: a permanent CDN address for a `public` file, a signed one that expires at `urlExpiresAt` for a `private` file. */
         ReferencedFile: {
             /** Format: uuid */
             uuid: string;
@@ -1820,6 +1936,18 @@ export interface components {
             mime: string;
             /** @description Bytes. */
             size: number;
+            /** @description The credit or attribution set on the item in the media library (for example the photographer or agency), to show beside it. An empty string when none is set. */
+            credit: string;
+            /**
+             * @description `public`: the URLs are permanent CDN addresses. `private`: nothing serves the media without a signature, so every URL here is signed and stops working at `urlExpiresAt`.
+             * @enum {string}
+             */
+            visibility: "public" | "private";
+            /**
+             * Format: date-time
+             * @description When the URLs in this object stop working, for `private` media; `null` for `public` media, whose URLs do not expire. Do not store a signed URL: store the `uuid` and read it again. Each read answers fresh URLs.
+             */
+            urlExpiresAt: string | null;
         };
         /** @description A published design token referenced by a version's color or token fields, or a side of its spacing fields, as `{ "token": "<slug>" }` (content or root atoms) — `shapeReferencedColorToken` / `shapeReferencedDesignToken` (`services/referenced-tokens.js`). A reference to a token that is missing, unpublished or a palette tone — or, from a token field, a token of another type than its `tokenType` — is left out; fall back to the field's default. */
         ReferencedToken: {
@@ -1951,8 +2079,44 @@ export interface components {
             referencedTerms: components["schemas"]["ReferencedTerm"][];
             /** @description On a publish only, and only when there are some: the fields that needed attention when the version went live (the document type warns rather than blocks). */
             warnings?: components["schemas"]["PublishCheckIssue"][];
+            /** @description In the working view (`status=draft`, and every write's answer) only, and only while the version has a publish schedule: when it goes live and when the document comes down. */
+            schedule?: {
+                /**
+                 * Format: date-time
+                 * @description When the draft publishes, or `null`.
+                 */
+                publishAt: string | null;
+                /**
+                 * Format: date-time
+                 * @description When the document goes back to draft, or `null`. The date stays with the published version it was set on, so it is reported here even when a newer version is the working one.
+                 */
+                unpublishAt: string | null;
+            };
+            /** @description Only when the version served carries a production milestone, such as "Sent to print": a member marked it in Studio. The name is one of the project's milestone names as it was when the version was marked. */
+            milestone?: {
+                /** @description The milestone, for example `Sent to print`. */
+                name: string;
+                /**
+                 * Format: date-time
+                 * @description When the version was marked.
+                 */
+                markedAt: string | null;
+            };
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
+        };
+        /** @description The body of `POST …/documents/{slug}/schedule`. Send at least one key. A key left out keeps its stored date; `null` clears it. */
+        DocumentSchedule: {
+            /**
+             * Format: date-time
+             * @description When the working draft goes live: an ISO 8601 date-time with a zone, such as `2027-01-31T09:00:00Z`, in the future. `null` clears it.
+             */
+            publishAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When the document goes back to draft. Later than `publishAt`. `null` clears it, on the working version and on any older published version that carries one.
+             */
+            unpublishAt?: string | null;
         };
         /** @description One entry of a document list — `shapePublicListedDocument`: the document fields plus the active version's `content` and projected `rootAtoms` inline. */
         ListedDocument: {
@@ -2202,7 +2366,7 @@ export interface components {
         MediaUploadByUrl: {
             /**
              * Format: uri
-             * @description A public `http(s)` URL of an image, file or video, fetched server-side (max 3 redirects, 10 s). Private/loopback addresses, a served content type the library does not take and a body past the larger upload cap are refused with 422 — `fields.url` names the reason class (`URL_PRIVATE_ADDRESS`, `URL_TOO_LARGE`, `URL_NOT_ACCEPTED`, …). A fetched file over its own type's cap (20 MiB for images and files, 30 MiB for videos by default) is 413 `FILE_TOO_LARGE`, and a sniffed type the library does not take is 415 `UNSUPPORTED_MEDIA_TYPE`.
+             * @description A public `http(s)` URL of an image, file or video, fetched server-side (max 3 redirects, 10 s). Private/loopback addresses, a served content type the library does not take and a body past the larger upload cap are refused with 422 — `fields.url` names the reason class (`URL_PRIVATE_ADDRESS`, `URL_TOO_LARGE`, `URL_NOT_ACCEPTED`, …). A fetched file over its own type's cap (20 MiB for images and files, 30 MiB for videos and TIFFs by default) is 413 `FILE_TOO_LARGE`, and a sniffed type the library does not take is 415 `UNSUPPORTED_MEDIA_TYPE`.
              */
             url: string;
             title?: string;
@@ -2219,18 +2383,28 @@ export interface components {
             title?: string;
             alt?: string;
         };
-        /** @description One media-library row — `shapePublicMedia` (`services/public-media-service.js`): the `Image` fields except `deduped`, plus `filename`, `description` and `dateModified`. Files and videos have no `width` / `height` and no thumbnails, and every one of their `presets` is `cdnUrl`. */
+        /** @description One media-library row — `shapePublicMedia` (`services/public-media-service.js`): the `Image` fields except `deduped`, plus `filename`, `description`, the usage rights (`licence`, `rightsExpiresAt`) and `dateModified`. Files and videos have no `width` / `height` and no thumbnails, and every one of their `presets` is `cdnUrl`. */
         MediaItem: {
             /** Format: uuid */
             uuid: string;
             title: string | null;
             alt: string | null;
+            /** @description The credit or attribution set on the item in the media library (for example the photographer or agency), to show beside it. An empty string when none is set. */
+            credit: string;
             mime: string;
             sizeBytes: number;
             width: number | null;
             height: number | null;
-            /** Format: uri */
+            /**
+             * Format: uri
+             * @description The address to show the media from. The stored file itself, except for a TIFF (`mime` `image/tiff`): browsers do not show TIFF, so this is its WebP web version, at most 2560 px wide.
+             */
             cdnUrl: string;
+            /**
+             * Format: uri
+             * @description The stored file, byte for byte as it was uploaded: the address to download it from. The same as `cdnUrl` for everything but a TIFF.
+             */
+            originalUrl: string;
             /**
              * Format: uri
              * @description `null` until the async thumbnail job has run.
@@ -2238,7 +2412,7 @@ export interface components {
             thumb256Url: string | null;
             /** Format: uri */
             thumb1024Url: string | null;
-            /** @description The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`. */
+            /** @description The image at preset widths — `sm` 320, `md` 768, `lg` 1280, `xl` 1920 px (`services/image-presets.js`). On Hypervalent's CDN a JPEG, PNG, WebP or GIF preset is resized at the edge, never enlarged, and served as AVIF or WebP when the browser accepts it. A TIFF's presets are resized from its web version, never from the TIFF. Anything the CDN does not resize (SVG, AVIF, files, videos, very large images, `private` media) and deploys without edge resizing get the smallest stored thumbnail at least that wide, else `cdnUrl`; for a non-image every preset is `cdnUrl`. */
             presets: {
                 /** Format: uri */
                 sm: string;
@@ -2249,11 +2423,28 @@ export interface components {
                 /** Format: uri */
                 xl: string;
             };
+            /**
+             * @description `public`: the URLs are permanent CDN addresses. `private`: nothing serves the media without a signature, so every URL here is signed and stops working at `urlExpiresAt`.
+             * @enum {string}
+             */
+            visibility: "public" | "private";
+            /**
+             * Format: date-time
+             * @description When the URLs in this object stop working, for `private` media; `null` for `public` media, whose URLs do not expire. Do not store a signed URL: store the `uuid` and read it again. Each read answers fresh URLs.
+             */
+            urlExpiresAt: string | null;
             /** Format: date-time */
             dateCreated: string;
             /** @description The name the file was uploaded with. */
             filename: string | null;
             description: string | null;
+            /** @description The licence the item is used under, as typed in the media library (for example `Getty RF 123456` or `CC BY 4.0`). An empty string when none is set. */
+            licence: string;
+            /**
+             * Format: date
+             * @description The last day the item may be used, `YYYY-MM-DD` (a UTC day), or `null` when its rights have no end date. Nothing stops serving the item after it: the organization is emailed before the date.
+             */
+            rightsExpiresAt: string | null;
             /** Format: date-time */
             dateModified: string;
         };
@@ -2277,6 +2468,176 @@ export interface components {
             image: components["schemas"]["MediaItem"];
             /** @description Present on every read for organizations without the `removeBranding` entitlement (the value is `Powered by Hypervalent`). Never present on write responses. */
             poweredBy?: string;
+        };
+        /** @description Body of `POST …/media/import` (`routes/media.js` `importPublicMedia`). */
+        MediaImport: {
+            /** @description The URLs to fetch, each with an optional `title` and `alt`. At most 20 a request. */
+            items: components["schemas"]["MediaUploadByUrl"][];
+        };
+        MediaImportResult: {
+            summary: {
+                /** @description New assets stored. */
+                stored: number;
+                /** @description URLs whose bytes the project already had; the existing asset was returned. */
+                deduped: number;
+                /** @description URLs that were refused; each has an `error`. */
+                failed: number;
+            };
+            /** @description One entry per URL sent, in the order sent. */
+            items: {
+                /** @description The item's position in the request. */
+                index: number;
+                url: string;
+                image?: components["schemas"]["Image"];
+                /** @description Why this URL was not stored: `VALIDATION_ERROR` with `fields.url` naming the reason class of a refused fetch (`URL_PRIVATE_ADDRESS`, `URL_TOO_LARGE`, `URL_NOT_ACCEPTED`, …), `UNSUPPORTED_MEDIA_TYPE`, `FILE_TOO_LARGE`, `EMPTY_FILE`, or `LIMIT_EXCEEDED` (with `limit`, `max` and `current`). */
+                error?: {
+                    code: string;
+                    message: string;
+                    fields?: {
+                        [key: string]: string;
+                    };
+                } & {
+                    [key: string]: unknown;
+                };
+            }[];
+        };
+        /** @description One term of a bulk import. The keys of `TermWrite`, plus the taxonomy and the status. `slug` is required: it is how a rerun finds the term. */
+        ContentImportTerm: {
+            /** @description The slug of the term's taxonomy. The taxonomy must exist; the import does not create it. */
+            taxonomy: string;
+            /** @description Unique among the project's terms, across taxonomies. */
+            slug: string;
+            /** @description Required when the term is new. */
+            title?: string;
+            description?: string;
+            /** @description The slug of the parent term in the same taxonomy, or `null` for top level. A parent this request creates must come before its children in `terms`. */
+            parentSlug?: string | null;
+            /** @description As on `TermWrite`. */
+            content?: {
+                [key: string]: unknown;
+            }[];
+            /** @description As on `TermWrite`. */
+            rootAtoms?: {
+                [key: string]: unknown;
+            };
+            /**
+             * @description `published` publishes the term. Otherwise a new term is a draft and an existing one keeps its status.
+             * @enum {string}
+             */
+            status?: "draft" | "published";
+        };
+        /** @description One document of a bulk import. The keys of `DocumentWrite`, plus the document type, the status and tags by slug. `slug` is required: it is how a rerun finds the document. */
+        ContentImportDocument: {
+            /** @description The slug of the document type. It must exist; the import does not create it. */
+            doctype: string;
+            /** @description Unique within the document type. */
+            slug: string;
+            /** @description Required when the document is new. */
+            title?: string;
+            description?: string;
+            /** @description The content tree, as on `DocumentWrite`. Sent, it replaces the stored tree whole. */
+            content?: {
+                [key: string]: unknown;
+            }[];
+            /** @description Root-atom values keyed by atom uuid, as on `DocumentWrite`. Sent, it replaces the stored set whole. */
+            rootAtoms?: {
+                [key: string]: unknown;
+            };
+            /** @description Uuids of published terms to tag. */
+            taxonomyTerms?: string[];
+            /** @description Terms to tag, by slug: published terms of the project, or terms this request publishes. Sending `terms` or `taxonomyTerms` replaces the tags with both lists. */
+            terms?: {
+                taxonomy: string;
+                slug: string;
+            }[];
+            /**
+             * @description `published` publishes the document and the version written. Otherwise a new document is a draft and an existing one keeps its status.
+             * @enum {string}
+             */
+            status?: "draft" | "published";
+        };
+        /** @description Body of `POST …/import` (`services/public-content-import-service.js`). At most 100 items a request, terms and documents together, inside the 1 MB request body limit. */
+        ContentImport: {
+            /** @description `true` runs every check and answers the result without writing. */
+            dryRun?: boolean;
+            /** @description Written first, in order. */
+            terms?: components["schemas"]["ContentImportTerm"][];
+            documents?: components["schemas"]["ContentImportDocument"][];
+        };
+        /** @description What the import did, or with `dryRun` would do, with one item. */
+        ContentImportRow: {
+            /** @description The item's position in its list (`terms` or `documents`) in the request. */
+            index: number;
+            /** @description On a document: its document type's slug. */
+            doctype?: string;
+            /** @description On a term: its taxonomy's slug. */
+            taxonomy?: string;
+            slug: string;
+            /** @enum {string} */
+            action: "create" | "update" | "unchanged";
+            /**
+             * Format: uuid
+             * @description The document's or term's uuid. `null` only on a dry run, for an item that would be created.
+             */
+            uuid: string | null;
+            /**
+             * @description The status of the document or term after the import.
+             * @enum {string}
+             */
+            status: "draft" | "published";
+            /** @description On a document that was published while fields needed attention (its document type warns rather than blocks). */
+            warnings?: components["schemas"]["PublishCheckIssue"][];
+        };
+        ContentImportResult: {
+            dryRun: boolean;
+            summary: {
+                terms: components["schemas"]["ContentImportCounts"];
+                documents: components["schemas"]["ContentImportCounts"];
+            };
+            terms: components["schemas"]["ContentImportRow"][];
+            documents: components["schemas"]["ContentImportRow"][];
+        };
+        ContentImportCounts: {
+            created: number;
+            updated: number;
+            unchanged: number;
+        };
+        /** @description One refused item of a bulk import. */
+        ContentImportFailure: {
+            /** @enum {string} */
+            kind: "term" | "document";
+            /** @description The item's position in its list in the request. */
+            index: number;
+            /** @description The slug as sent, `null` when it was missing. */
+            slug: string | null;
+            /** @description On a document: the document type as sent. */
+            doctype?: string | null;
+            /** @description On a term: the taxonomy as sent. */
+            taxonomy?: string | null;
+            /** @description The code the single-item write would have answered: `VALIDATION_ERROR`, `PUBLISH_CHECKS_FAILED`, `VERSION_LOCKED`, `VERSION_FROZEN`, `SLUG_CONFLICT`, …. */
+            code: string;
+            message: string;
+            /** @description One message per refused field of the item, keyed by the field name as sent. */
+            fields?: {
+                [key: string]: string;
+            };
+            /** @description As on `Error.issues`, for this item. */
+            issues?: {
+                [key: string]: unknown;
+            }[];
+            /** @description On `VERSION_LOCKED`: the editor who has the item open. */
+            holder?: {
+                name?: string | null;
+            };
+            /**
+             * Format: date-time
+             * @description On `VERSION_FROZEN`: when the freeze on the item's working version ends, or `null` when it holds until it is lifted.
+             */
+            frozenUntil?: string | null;
+            /** @description On `VERSION_FROZEN`: who froze it. */
+            frozenBy?: {
+                name?: string;
+            } | null;
         };
         /** @description A multipart upload answers `{ images, errors }`; a JSON `{ url }` upload answers `{ image }`. */
         MediaUploadResult: {
@@ -2530,7 +2891,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2730,7 +3091,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3007,7 +3368,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3207,7 +3568,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3787,7 +4148,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4010,7 +4371,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4214,7 +4575,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4326,7 +4687,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4336,6 +4697,122 @@ export interface operations {
                 };
             };
             /** @description `VALIDATION_ERROR` — the payload was refused; `fields` names each problem. Nothing was written. Also: `PUBLISH_CHECKS_FAILED` — the document type blocks a publish while fields need attention; `issues` lists each by `path`, with `atomSlug`, `label`, `rule` (`required`, `tooLong` or `tooShort`) and `message`. Nothing was published. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `RATE_LIMITED` — the per-credential limit was hit. `Retry-After` says how long to wait; draft-8 `RateLimit` headers name the policy. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `QUERY_FAILED` — the read or write could not complete. Never an empty 200. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `PLATFORM_READ_ONLY` / `PLATFORM_MAINTENANCE` — writes are paused platform-wide; `Retry-After` says how long. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    scheduleDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization's public id — shown in Studio → Settings → API tokens and in the MCP server URL. Never the organization's uuid. */
+                org_id: string;
+                /** @description The project slug. Discover it with `GET /orgs/{org_id}/projects`. A project-narrowed token may only name its own project (403 `TOKEN_PROJECT_MISMATCH` otherwise). */
+                projectSlug: string;
+                /** @description The document type slug — a path namespace, so a draft document type can still own published documents. */
+                doctypeSlug: string;
+                /** @description The resource slug. */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentSchedule"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentRead"];
+                };
+            };
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `BILLING_TERMINATED` — the organization's subscription was terminated for non-payment. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform ; `TOKEN_SCOPE_READ_ONLY` — a `read` token (carries `requiredPlan`); `FEATURE_DISABLED` — the plan has no API writes (carries `requiredPlan`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `NOT_FOUND` — unknown org id, project slug, or resource. Never distinguishes "does not exist" from "not published". */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: `SCHEDULE_NOT_DRAFT` — `publishAt` was sent but the working version is not a draft; `SCHEDULE_NEEDS_PUBLISH` — `unpublishAt` on a draft with no publish date; `SCHEDULE_NOT_SET` — both dates cleared, and none was set. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` — the payload was refused; `fields` names each problem. Nothing was written. Also: `VALIDATION_ERROR` — a date that is not an ISO 8601 date-time with a zone, is in the past, is more than five years ahead, or an `unpublishAt` that is not later than `publishAt`; `fields` names it. Nothing was written. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4438,7 +4915,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4550,7 +5027,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4750,7 +5227,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4760,6 +5237,118 @@ export interface operations {
                 };
             };
             /** @description `VALIDATION_ERROR` — the payload was refused; `fields` names each problem. Nothing was written. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `RATE_LIMITED` — the per-credential limit was hit. `Retry-After` says how long to wait; draft-8 `RateLimit` headers name the policy. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `QUERY_FAILED` — the read or write could not complete. Never an empty 200. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `PLATFORM_READ_ONLY` / `PLATFORM_MAINTENANCE` — writes are paused platform-wide; `Retry-After` says how long. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    importContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization's public id — shown in Studio → Settings → API tokens and in the MCP server URL. Never the organization's uuid. */
+                org_id: string;
+                /** @description The project slug. Discover it with `GET /orgs/{org_id}/projects`. A project-narrowed token may only name its own project (403 `TOKEN_PROJECT_MISMATCH` otherwise). */
+                projectSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentImport"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentImportResult"];
+                };
+            };
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `BILLING_TERMINATED` — the organization's subscription was terminated for non-payment. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform ; `TOKEN_SCOPE_READ_ONLY` — a `read` token (carries `requiredPlan`); `FEATURE_DISABLED` — the plan has no API writes (carries `requiredPlan`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `NOT_FOUND` — unknown org id, project slug, or resource. Never distinguishes "does not exist" from "not published". */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` — the payload was refused; `fields` names each problem. Nothing was written. Also: `IMPORT_INVALID` — one or more items were refused; `items` lists each with its `kind`, `index`, `slug`, `code`, `message` and `fields`, and nothing was written. `VALIDATION_ERROR` — the request itself is malformed (no items, more than 100, a list that is not an array). */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4952,7 +5541,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5268,7 +5857,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5400,6 +5989,118 @@ export interface operations {
             };
             /** @description `QUERY_FAILED` — the read or write could not complete. Never an empty 200. */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    importMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization's public id — shown in Studio → Settings → API tokens and in the MCP server URL. Never the organization's uuid. */
+                org_id: string;
+                /** @description The project slug. Discover it with `GET /orgs/{org_id}/projects`. A project-narrowed token may only name its own project (403 `TOKEN_PROJECT_MISMATCH` otherwise). */
+                projectSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaImport"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaImportResult"];
+                };
+            };
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `BILLING_TERMINATED` — the organization's subscription was terminated for non-payment. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform ; `TOKEN_SCOPE_READ_ONLY` — a `read` token (carries `requiredPlan`); `FEATURE_DISABLED` — the plan has no API writes (carries `requiredPlan`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `NOT_FOUND` — unknown org id, project slug, or resource. Never distinguishes "does not exist" from "not published". */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `VALIDATION_ERROR` — the payload was refused; `fields` names each problem. Nothing was written. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `RATE_LIMITED` — the per-credential limit was hit. `Retry-After` says how long to wait; draft-8 `RateLimit` headers name the policy. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `QUERY_FAILED` — the read or write could not complete. Never an empty 200. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `PLATFORM_READ_ONLY` / `PLATFORM_MAINTENANCE` — writes are paused platform-wide; `Retry-After` says how long. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5556,7 +6257,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5756,7 +6457,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6116,7 +6817,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6333,7 +7034,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6447,7 +7148,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6651,7 +7352,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6763,7 +7464,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6875,7 +7576,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_TRASH_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_TRASH_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6987,7 +7688,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;

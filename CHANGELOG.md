@@ -2,6 +2,19 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.10.0
+
+Scheduling, bulk import and wire types synced to API spec 1.38.0. Calls written for 1.9.0 still compile and behave the same.
+
+- `documents(type).schedule(slug, { publishAt, unpublishAt })` sets, changes or clears when a document is published and unpublished. A key left out keeps its stored date and `null` clears it. Refusals are 409 `SCHEDULE_NOT_DRAFT`, `SCHEDULE_NEEDS_PUBLISH` and `SCHEDULE_NOT_SET`
+- `project().import({ terms, documents, dryRun })` creates or updates up to 100 terms and documents in one request, matched by slug, so the same body can be sent again. It is all or nothing: one refused item refuses the request with 422 `IMPORT_INVALID`, and the error's new `items` lists each failed item with its `kind`, `index`, `slug`, `code` and `fields`. `ImportFailure` is exported
+- `media.import([{ url, title, alt }])` has the server fetch up to 20 URLs. Each item answers on its own with an `image` or an `error`, so one refused URL does not refuse the others
+- A write to a frozen version is refused with 409 `VERSION_FROZEN`. The error carries `frozenUntil` (`null` when the freeze holds until someone lifts it in Studio) and `frozenBy`
+- `ApiErrorCode` names `VERSION_FROZEN`, `IMPORT_INVALID`, `FILE_TOO_LARGE` and the three `SCHEDULE_*` codes
+- A document read gains the optional `schedule` and `milestone`
+- **Type change:** `Image`, `ReferencedImage` and `MediaItem` gain the required `credit`, `visibility`, `urlExpiresAt` and `originalUrl`, `ReferencedFile` the first three, and `MediaItem` also `licence` and `rightsExpiresAt`. A hand-written mock of one needs them to compile
+- Needs API v0.13.0 or later for the new routes and fields; the SDK reads older answers unchanged
+
 ## 1.9.0
 
 Wire types synced to API spec 1.31.0. Calls written for 1.8.0 still compile and behave the same.
