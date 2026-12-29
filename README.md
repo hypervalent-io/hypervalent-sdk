@@ -122,6 +122,27 @@ version?.blocks                 // the content tree, with molecule slugs
 - `taxonomyTerms` still takes term uuids.
 - A block's `title` is its name in Studio. When you write back a block you read, include its `title` and `key`: the API names a block without a title after its molecule.
 
+### Design tokens on disk
+
+> `tokens pull` is new in 1.11.0.
+
+`tokens pull` writes a project's design tokens to a file, so a build can serve its own copy pinned to a [release](https://docs.hypervalent.io/design/releases):
+
+```bash
+HYPERVALENT_TOKEN=atk_… npx @hypervalent-io/sdk tokens pull @1 --project marketing --out public/design-tokens.css
+```
+
+| Version | Writes |
+|---|---|
+| `@1.4.2` | That release, which never changes |
+| `@1` | The newest release of that major version, promoted or not |
+| `@stable` | The stable release |
+| none | The stable release, or the saved tokens in a project that doesn't use releases |
+
+- An `--out` ending in `.css` gets the stylesheet, and `.json` the W3C tokens JSON. `--scheme <slug>` picks one color scheme's JSON.
+- The command prints the release it wrote. On any failure, such as a release that doesn't exist, it exits 1 and leaves an existing file as it was.
+- A `read` token is enough.
+
 ### Media
 
 ```ts
@@ -231,14 +252,14 @@ The timestamp bounds replay rather than ending it: each attempt is signed afresh
 
 ### What counts as breaking
 
-- Removing or renaming a documented export, method, option, `typegen` flag or SDK error code, or making an optional argument required
+- Removing or renaming a documented export, method, option, CLI command or flag, or SDK error code, or making an optional argument required
 - Changing a documented default, such as `timeoutMs`, or a documented behavior, such as which requests are retried
 - Dropping a supported runtime, or raising the minimum Node version
 - Rejecting a schema file that an earlier release of the same major generated. A newer release can generate a different file, and an older release may not accept it
 
 A fix that makes the SDK match its documentation isn't breaking, even if your code relied on the bug. A security fix can change documented behavior in any release when there's no compatible fix. The changelog will say so.
 
-These aren't covered: anything not documented here or exported from `@hypervalent-io/sdk` or `@hypervalent-io/sdk/webhooks`, error `message` text, the exact retry delays, and the text `typegen` prints.
+These aren't covered: anything not documented here or exported from `@hypervalent-io/sdk` or `@hypervalent-io/sdk/webhooks`, error `message` text, the exact retry delays, and the text the CLI prints.
 
 ### Types
 

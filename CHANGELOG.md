@@ -2,6 +2,15 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.11.0
+
+Design tokens on disk with one command. Calls written for 1.10.0 still compile and behave the same.
+
+- `npx @hypervalent-io/sdk tokens pull @1 --project marketing --out public/design-tokens.css` writes a project's design tokens to a file for a build. Name a release (`@1.4.2`), the newest release of a major version (`@1`) or the stable release (`@stable`). Without a version it writes the stable release, or the saved tokens in a project that doesn't use releases
+- An `--out` ending in `.css` gets the stylesheet and `.json` the W3C tokens JSON; `--scheme` picks one color scheme's JSON
+- It says which release it wrote. When it fails it exits 1 and leaves the file from the last run as it was
+- A `read` token is enough. Needs no newer API than 1.10.0 does
+
 ## 1.10.0
 
 Scheduling, bulk import and wire types synced to API spec 1.38.0. Calls written for 1.9.0 still compile and behave the same.
