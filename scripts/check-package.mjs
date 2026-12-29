@@ -34,9 +34,17 @@ const ROUTES = {
   '/v1/orgs/acme/projects/site/doctypes/post/documents': { documents: { results: [{ slug: 'hello' }], count: 1, limit: 25, offset: 0, page: 1 } }
 }
 
+const STYLESHEET = ':root { --md-sys-color-primary: #123456; }\n'
+
 const server = createServer((req, res) => {
   const authorized = req.headers.authorization === `Bearer ${TOKEN}`
-  const answer = ROUTES[new URL(req.url, 'http://x').pathname]
+  const { pathname } = new URL(req.url, 'http://x')
+  if (authorized && pathname === '/v1/orgs/acme/projects/site/design-tokens@1.css') {
+    res.writeHead(200, { 'content-type': 'text/css; charset=utf-8', 'x-design-token-release': '1.4.2' })
+    res.end(STYLESHEET)
+    return
+  }
+  const answer = ROUTES[pathname]
   res.writeHead(!authorized ? 401 : answer ? 200 : 404, { 'content-type': 'application/json' })
   res.end(JSON.stringify(authorized
     ? answer ?? { status: 404, code: 'NOT_FOUND', message: 'no route' }
@@ -74,6 +82,11 @@ try {
   process.stdout.write(cli.stdout)
   const source = await readFile(generated, 'utf8')
   if (!source.includes('"headline": string') || !source.includes(`from '@hypervalent-io/sdk'`)) throw new Error(`unexpected typegen output:\n${source}`)
+
+  const stylesheet = join(project, 'public', 'design-tokens.css')
+  const pull = await execFile('npx', ['--no-install', 'hypervalent-sdk', 'tokens', 'pull', '@1', '--project', 'site', '--out', stylesheet, '--base-url', env.CHECK_BASE_URL], { cwd: project, env: { ...env, HYPERVALENT_TOKEN: TOKEN } })
+  process.stdout.write(pull.stdout)
+  if (await readFile(stylesheet, 'utf8') !== STYLESHEET || !pull.stdout.includes('1.4.2')) throw new Error(`unexpected tokens pull output: ${pull.stdout}`)
 
   console.log(`${packed.filename}: ${files.length} files, ${packed.size} bytes`)
 }
