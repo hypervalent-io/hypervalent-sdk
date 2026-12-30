@@ -48,7 +48,7 @@ catch (err) {
 | `site.import(body)` | Creates or updates up to 100 terms and documents in one request; `dryRun: true` writes nothing |
 | `site.doctypes`, `site.taxonomies`, `site.atoms`, `site.molecules` | `list()`, `get()`, `create()`, `update()` |
 | `site.settings` | `list()`, `get()` |
-| `site.designTokens` | `list()`, `update()`, `schemes()`, `theme()`, `updateTheme()`, `css()`, `w3c()` |
+| `site.designTokens` | `list()`, `update()`, `schemes()`, `theme()`, `updateTheme()`, `css()`, `w3c()`, `swift()`, `kotlin()` |
 | `site.library` | `list()`, `plan(items)`, `insert(items)` |
 | `site.media` | `list()`, `pages()`, `iterate()`, `get(uuid)`, `upload(files)`, `uploadFromUrl(url)`, `import(items)` |
 
@@ -124,7 +124,7 @@ version?.blocks                 // the content tree, with molecule slugs
 
 ### Design tokens on disk
 
-> `tokens pull` is new in 1.11.0.
+> `tokens pull` is new in 1.11.0. The `.swift` and `.kt` files are new in 1.12.0.
 
 `tokens pull` writes a project's design tokens to a file, so a build can serve its own copy pinned to a [release](https://docs.hypervalent.io/design/releases):
 
@@ -140,6 +140,7 @@ HYPERVALENT_TOKEN=atk_… npx @hypervalent-io/sdk tokens pull @1 --project marke
 | none | The stable release, or the saved tokens in a project that doesn't use releases |
 
 - An `--out` ending in `.css` gets the stylesheet, and `.json` the W3C tokens JSON. `--scheme <slug>` picks one color scheme's JSON.
+- An `--out` ending in `.swift` gets the SwiftUI file for an iOS or macOS app, and `.kt` the Jetpack Compose file for an Android app. Each holds every color scheme.
 - The command prints the release it wrote. On any failure, such as a release that doesn't exist, it exits 1 and leaves an existing file as it was.
 - A `read` token is enough.
 

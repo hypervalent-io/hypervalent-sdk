@@ -15,7 +15,8 @@ const USAGE = `Usage: hypervalent-sdk <command> [options]
 
   tokens pull [@version] --project <slug> --out <file>
       Writes the project's design tokens: the stylesheet for a .css file, the
-      W3C tokens JSON for a .json file. The version is a release (@1.4.2), the
+      W3C tokens JSON for a .json file, the SwiftUI file for a .swift file or
+      the Jetpack Compose file for a .kt file. The version is a release (@1.4.2), the
       newest release of a major version (@1) or the stable release (@stable).
       Without one: the stable release, or the saved tokens in a project that
       does not use releases.
