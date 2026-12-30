@@ -327,6 +327,21 @@ describe('designTokens', () => {
     expect(await client(f).project('p').designTokens.css()).toBe('')
   })
 
+  it.each([
+    ['swift', '/design-tokens.swift', 'import SwiftUI\n'],
+    ['kotlin', '/design-tokens.kt', 'package io.hypervalent.designtokens\n']
+  ] as const)('%s() asks for and answers text', async (method, path, source) => {
+    const f = vi.fn<typeof fetch>(async () => new Response(source, { headers: { 'content-type': 'text/plain; charset=utf-8' } }))
+    expect(await client(f).project('p').designTokens[method]()).toBe(source)
+    expect(new URL(f.mock.calls[0]![0] as string).pathname.endsWith(`/projects/p${path}`)).toBe(true)
+    expect(new Headers(f.mock.calls[0]![1]!.headers).get('accept')).toBe('text/plain')
+  })
+
+  it('swift() answers an empty file as text, not null', async () => {
+    const f = vi.fn<typeof fetch>(async () => new Response('', { headers: { 'content-type': 'text/plain' } }))
+    expect(await client(f).project('p').designTokens.swift()).toBe('')
+  })
+
   it('passes token_type as the API spells it', async () => {
     const f = fakeFetch({ results: [], count: 0 })
     await client(f).project('p').designTokens.list({ token_type: 'color', status: 'draft' })

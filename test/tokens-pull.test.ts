@@ -34,6 +34,7 @@ function api(answer: () => Response, projectSlug: string | null = 'site') {
 }
 const css = (release?: string, body = CSS) => () => new Response(body, { headers: { 'content-type': 'text/css; charset=utf-8', ...(release ? { 'x-design-token-release': release } : {}) } })
 const w3c = (release: string) => () => new Response(JSON.stringify(W3C, null, 2), { headers: { 'content-type': 'application/json; charset=utf-8', 'x-design-token-release': release } })
+const source = (body: string, release?: string) => () => new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', ...(release ? { 'x-design-token-release': release } : {}) } })
 const exports = (paths: string[]) => paths.filter(path => path !== '/v1/token')
 
 describe('tokens pull', () => {
@@ -104,6 +105,30 @@ describe('tokens pull', () => {
     expect(await readFile(out, 'utf8')).toBe('last build')
   })
 
+  it.each([
+    ['DesignTokens.swift', 'design-tokens@1.swift', 'import SwiftUI\n\npublic enum DesignTokens {}\n'],
+    ['DesignTokens.kt', 'design-tokens@1.kt', 'package io.hypervalent.designtokens\n\nobject DesignTokens\n']
+  ])('writes %s from %s unchanged and names the release', async (file, name, body) => {
+    const { fetch, paths } = api(source(body, '1.4.2'))
+    const streams = io()
+    const out = join(dir, file)
+    expect(await run(['tokens', 'pull', '@1', '--project', 'site', '--out', out], { ...streams, fetch })).toBe(0)
+    expect(exports(paths)).toEqual([`/v1/orgs/acme/projects/site/${name}`])
+    expect(await readFile(out, 'utf8')).toBe(body)
+    expect(streams.out.join('')).toContain('release 1.4.2 of project site')
+    expect(streams.err).toEqual([])
+  })
+
+  it.each([
+    ['t.swift', 'not a Swift file'],
+    ['t.kt', 'not a Kotlin file']
+  ])('refuses a page that is not the source file for %s', async (file, message) => {
+    const streams = io()
+    const page = () => new Response('<html></html>', { headers: { 'content-type': 'text/html' } })
+    expect(await run(['tokens', 'pull', '--project', 'site', '--out', join(dir, file)], { ...streams, fetch: api(page).fetch })).toBe(1)
+    expect(streams.err.join('')).toContain(message)
+  })
+
   it('refuses JSON that is not a tokens document', async () => {
     const streams = io()
     const page = () => new Response('<html></html>', { headers: { 'content-type': 'text/html' } })
@@ -121,6 +146,8 @@ describe('tokens pull', () => {
     [['tokens', 'pull', '', '--out', 'x.css'], 'version is empty'],
     [['tokens', 'pull', '--out', 'x.json', '--scheme', ''], '--scheme is empty'],
     [['tokens', 'pull', '--out', 'x.css', '--scheme', 'dark-standard'], 'tokens JSON'],
+    [['tokens', 'pull', '--out', 'x.swift', '--scheme', 'dark-standard'], 'tokens JSON'],
+    [['tokens', 'pull', '--out', 'x.kt', '--scheme', 'dark-standard'], 'tokens JSON'],
     [['tokens', 'pull', '--out', 'x.css', '--status', 'draft'], '--status'],
     [['typegen', '--out', 'x.ts', '--scheme', 'dark-standard'], '--scheme']
   ])('refuses %j before any request', async (argv, message) => {

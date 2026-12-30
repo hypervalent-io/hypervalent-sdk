@@ -61,9 +61,14 @@ export const OPERATION_METHODS = {
   updateDesignTheme: ['designTokens.updateTheme'],
   getDesignTokensCss: ['designTokens.css'],
   getDesignTokensW3C: ['designTokens.w3c'],
-  // The pinned release URLs (spec 1.20.0) have no client method yet.
+  getDesignTokensSwift: ['designTokens.swift'],
+  getDesignTokensKotlin: ['designTokens.kotlin'],
+  // The pinned release URLs (spec 1.20.0; Swift and Kotlin in 1.40.0) have no client method yet:
+  // the CLI's `tokens pull` reads them.
   getDesignTokensCssRelease: [],
   getDesignTokensW3CRelease: [],
+  getDesignTokensSwiftRelease: [],
+  getDesignTokensKotlinRelease: [],
 
   listLibrary: ['library.list'],
   planLibraryInsert: ['library.plan'],

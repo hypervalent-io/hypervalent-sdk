@@ -144,9 +144,49 @@ export interface paths {
         };
         /**
          * CSS custom-property export
-         * @description A stylesheet of custom properties per scheme (Material 3 roles), ready to link from a site. When a font-family set has web font URLs, the sheet starts with the rules that load them: an `@import` per stylesheet URL and an `@font-face` (with `font-display: swap`) per font file. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers a `text/plain` CSS comment. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=60, s-maxage=300`), so switching it off reaches cached copies within about six minutes. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
+         * @description A stylesheet of custom properties per scheme (Material 3 roles), ready to link from a site. When a font-family set has web font URLs, the sheet starts with the rules that load them: an `@import` per stylesheet URL and an `@font-face` (with `font-display: swap`) per font file. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers a `text/plain` CSS comment. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=30, s-maxage=30`), so a published change, or switching it off, reaches cached copies within a minute. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
          */
         get: operations["getDesignTokensCss"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{org_id}/projects/{projectSlug}/design-tokens.kt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kotlin (Jetpack Compose) export
+         * @description A Jetpack Compose source file for an Android app: the `DesignTokens` object, in the package `io.hypervalent.designtokens`, holds the color schemes, palettes, type roles, shapes, spacing, elevation, state layers, motion and components. One file holds every published color scheme. Sizes are plain numbers: one CSS `px` is one point or one `dp` / `sp`, and `1rem` is 16. A value with no native form is left out and named in a comment at the top. Served as `text/plain`. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers a `text/plain` comment. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=30, s-maxage=30`), so a published change, or switching it off, reaches cached copies within a minute. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
+         */
+        get: operations["getDesignTokensKotlin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{org_id}/projects/{projectSlug}/design-tokens.swift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Swift (SwiftUI) export
+         * @description A SwiftUI source file for an iOS or macOS app: `DesignTokens` holds the color schemes, palettes, type roles, shapes, spacing, elevation, state layers, motion and components. One file holds every published color scheme. Sizes are plain numbers: one CSS `px` is one point or one `dp` / `sp`, and `1rem` is 16. A value with no native form is left out and named in a comment at the top. Served as `text/plain`. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers a `text/plain` comment. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=30, s-maxage=30`), so a published change, or switching it off, reaches cached copies within a minute. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
+         */
+        get: operations["getDesignTokensSwift"];
         put?: never;
         post?: never;
         delete?: never;
@@ -164,7 +204,7 @@ export interface paths {
         };
         /**
          * W3C tokens.json export
-         * @description The published tokens in the W3C Design Tokens JSON format. Each color role's `$value` is the `light-standard` scheme's, and every scheme's value is in its `$extensions["com.atomic-cms.modes"]`. A font-family set that has web font URLs carries them in `$extensions["com.atomic-cms.font-urls"]`. A color role with schemes linked to a palette tone carries the links, scheme slug → `{ palette, tone }`, in `$extensions["com.atomic-cms.palette-tones"]`; its values are the resolved hex either way. Pass `scheme` for one scheme's values as plain `$value`s, the one-file-per-mode form Figma's variable import and Tokens Studio themes read. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers `{ "error": "Not found" }`, and an unknown `scheme` a 400 `VALIDATION_ERROR`. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=60, s-maxage=300`), so switching it off reaches cached copies within about six minutes. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
+         * @description The published tokens in the W3C Design Tokens JSON format. Each color role's `$value` is the `light-standard` scheme's, and every scheme's value is in its `$extensions["com.atomic-cms.modes"]`. A font-family set that has web font URLs carries them in `$extensions["com.atomic-cms.font-urls"]`. A color role with schemes linked to a palette tone carries the links, scheme slug → `{ palette, tone }`, in `$extensions["com.atomic-cms.palette-tones"]`; its values are the resolved hex either way. Pass `scheme` for one scheme's values as plain `$value`s, the one-file-per-mode form Figma's variable import and Tokens Studio themes read. Errors from this raw export use the nested `{ error }` envelope; an unknown org or project answers `{ "error": "Not found" }`, and an unknown `scheme` a 400 `VALIDATION_ERROR`. Once the project uses releases this URL serves the release its `stable` channel points at, and the `X-Design-Token-Release` response header names the version; until the first release (or after **Stop using releases**) it serves the tokens as saved. Pin a version with `design-tokens@{ref}`. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=30, s-maxage=30`), so a published change, or switching it off, reaches cached copies within a minute. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
          */
         get: operations["getDesignTokensW3C"];
         put?: never;
@@ -184,9 +224,49 @@ export interface paths {
         };
         /**
          * CSS export of a release
-         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=60, s-maxage=300`), so switching it off reaches cached copies within about six minutes. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
+         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=30, s-maxage=30`), so a published change, or switching it off, reaches cached copies within a minute. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
          */
         get: operations["getDesignTokensCssRelease"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{org_id}/projects/{projectSlug}/design-tokens@{ref}.kt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kotlin (Jetpack Compose) export of a release
+         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=30, s-maxage=30`), so a published change, or switching it off, reaches cached copies within a minute. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
+         */
+        get: operations["getDesignTokensKotlinRelease"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/orgs/{org_id}/projects/{projectSlug}/design-tokens@{ref}.swift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Swift (SwiftUI) export of a release
+         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=30, s-maxage=30`), so a published change, or switching it off, reaches cached copies within a minute. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
+         */
+        get: operations["getDesignTokensSwiftRelease"];
         put?: never;
         post?: never;
         delete?: never;
@@ -204,7 +284,7 @@ export interface paths {
         };
         /**
          * W3C tokens.json of a release
-         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan. `scheme` answers one of the schemes the release was cut with. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=60, s-maxage=300`), so switching it off reaches cached copies within about six minutes. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
+         * @description The same document as the plain URL, served from a **release**: a frozen copy that never changes for an exact version. `X-Design-Token-Release` names the version served, which is how a `1` or `stable` URL tells you what it resolved to. The "Powered by" stamp still follows the organization's current plan. `scheme` answers one of the schemes the release was cut with. **No token needed** once the project has switched on public design tokens (Studio: the project's Details tab): anyone may then load its published tokens, so a static site can `<link>` the stylesheet. An anonymous `200` is cacheable (`Cache-Control: public, max-age=30, s-maxage=30`), so a published change, or switching it off, reaches cached copies within a minute. With no token, a project that is unknown or not public answers 401, never 404, and drafts always need a token.
          */
         get: operations["getDesignTokensW3CRelease"];
         put?: never;
@@ -2891,7 +2971,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3091,7 +3171,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3368,7 +3448,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3568,7 +3648,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3641,6 +3721,174 @@ export interface operations {
                 };
                 content: {
                     "text/css": string;
+                };
+            };
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). Also: with no credential, the project has not switched on public design tokens, or the request asks for `status=draft` (the same answer whether or not the org or project exists). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `BILLING_TERMINATED` — the organization's subscription was terminated for non-payment. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform; `TOKEN_SCOPE_READ_ONLY` — `status=draft` from a `read` token (carries `requiredPlan`); `FEATURE_DISABLED` — `status=draft` on a plan with no API writes (carries `requiredPlan`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `NOT_FOUND` — unknown org id, project slug, or resource. Never distinguishes "does not exist" from "not published". */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `RATE_LIMITED` — the per-credential limit was hit. `Retry-After` says how long to wait; draft-8 `RateLimit` headers name the policy. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `QUERY_FAILED` — the read or write could not complete. Never an empty 200. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getDesignTokensKotlin: {
+        parameters: {
+            query?: {
+                /** @description `draft` serves the **working set**: the tokens that are turned on, as saved in Studio now, whether or not they have been released. It needs a `read_write` token on a plan with API writes; any other caller asking for `draft` is refused: 401 `API_TOKEN_REQUIRED` with no token (even on a project with public design tokens), 403 `TOKEN_SCOPE_READ_ONLY` for a `read` token, 403 `FEATURE_DISABLED` when the plan has no API writes. Any other value is ignored. On a project that has never cut a release, or has stopped using releases, the plain URL already serves the working set. */
+                status?: "published" | "draft";
+            };
+            header?: never;
+            path: {
+                /** @description The organization's public id — shown in Studio → Settings → API tokens and in the MCP server URL. Never the organization's uuid. */
+                org_id: string;
+                /** @description The project slug. Discover it with `GET /orgs/{org_id}/projects`. A project-narrowed token may only name its own project (403 `TOKEN_PROJECT_MISMATCH` otherwise). */
+                projectSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). Also: with no credential, the project has not switched on public design tokens, or the request asks for `status=draft` (the same answer whether or not the org or project exists). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `BILLING_TERMINATED` — the organization's subscription was terminated for non-payment. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform; `TOKEN_SCOPE_READ_ONLY` — `status=draft` from a `read` token (carries `requiredPlan`); `FEATURE_DISABLED` — `status=draft` on a plan with no API writes (carries `requiredPlan`) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `NOT_FOUND` — unknown org id, project slug, or resource. Never distinguishes "does not exist" from "not published". */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `RATE_LIMITED` — the per-credential limit was hit. `Retry-After` says how long to wait; draft-8 `RateLimit` headers name the policy. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `QUERY_FAILED` — the read or write could not complete. Never an empty 200. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getDesignTokensSwift: {
+        parameters: {
+            query?: {
+                /** @description `draft` serves the **working set**: the tokens that are turned on, as saved in Studio now, whether or not they have been released. It needs a `read_write` token on a plan with API writes; any other caller asking for `draft` is refused: 401 `API_TOKEN_REQUIRED` with no token (even on a project with public design tokens), 403 `TOKEN_SCOPE_READ_ONLY` for a `read` token, 403 `FEATURE_DISABLED` when the plan has no API writes. Any other value is ignored. On a project that has never cut a release, or has stopped using releases, the plain URL already serves the working set. */
+                status?: "published" | "draft";
+            };
+            header?: never;
+            path: {
+                /** @description The organization's public id — shown in Studio → Settings → API tokens and in the MCP server URL. Never the organization's uuid. */
+                org_id: string;
+                /** @description The project slug. Discover it with `GET /orgs/{org_id}/projects`. A project-narrowed token may only name its own project (403 `TOKEN_PROJECT_MISMATCH` otherwise). */
+                projectSlug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
                 };
             };
             /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). Also: with no credential, the project has not switched on public design tokens, or the request asks for `status=draft` (the same answer whether or not the org or project exists). */
@@ -3819,6 +4067,208 @@ export interface operations {
                 };
                 content: {
                     "text/css": string;
+                };
+            };
+            /** @description `VALIDATION_ERROR` (`field: "release"`) — `ref` is not a version, a major version or `stable` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). Also: with no credential, the project has not switched on public design tokens, or the request asks for `status=draft` (the same answer whether or not the org or project exists). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `BILLING_TERMINATED` — the organization's subscription was terminated for non-payment. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `NOT_FOUND` — unknown org id, project slug, or resource. Never distinguishes "does not exist" from "not published". Also: `RELEASE_NOT_FOUND` — the project has no such release (or no stable release yet). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `RATE_LIMITED` — the per-credential limit was hit. `Retry-After` says how long to wait; draft-8 `RateLimit` headers name the policy. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `QUERY_FAILED` — the read or write could not complete. Never an empty 200. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `RELEASE_UNAVAILABLE` — the stored release could not be read; retry */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getDesignTokensKotlinRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization's public id — shown in Studio → Settings → API tokens and in the MCP server URL. Never the organization's uuid. */
+                org_id: string;
+                /** @description The project slug. Discover it with `GET /orgs/{org_id}/projects`. A project-narrowed token may only name its own project (403 `TOKEN_PROJECT_MISMATCH` otherwise). */
+                projectSlug: string;
+                /** @description Which design token release to serve: an exact version (`1.4.2`, which never changes), a major version (`1`, the newest 1.x release and never 2.0.0) or `stable` (the release the project's stable channel points at). */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description `VALIDATION_ERROR` (`field: "release"`) — `ref` is not a version, a major version or `stable` */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `API_TOKEN_REQUIRED` — no credential; `INVALID_API_TOKEN` — revoked, expired, unknown, or another organization's token (nested `{ error }` envelope from the authenticator). Also: with no credential, the project has not switched on public design tokens, or the request asks for `status=draft` (the same answer whether or not the org or project exists). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `BILLING_TERMINATED` — the organization's subscription was terminated for non-payment. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `TOKEN_ORG_MISMATCH` / `TOKEN_PROJECT_MISMATCH` — the credential does not cover the URL's org or project; `ACCOUNT_CLOSED`; `DELIVERY_BLOCKED` — content delivery for the organization is blocked by the platform */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `NOT_FOUND` — unknown org id, project slug, or resource. Never distinguishes "does not exist" from "not published". Also: `RELEASE_NOT_FOUND` — the project has no such release (or no stable release yet). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description `RATE_LIMITED` — the per-credential limit was hit. `Retry-After` says how long to wait; draft-8 `RateLimit` headers name the policy. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `QUERY_FAILED` — the read or write could not complete. Never an empty 200. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description `RELEASE_UNAVAILABLE` — the stored release could not be read; retry */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    getDesignTokensSwiftRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The organization's public id — shown in Studio → Settings → API tokens and in the MCP server URL. Never the organization's uuid. */
+                org_id: string;
+                /** @description The project slug. Discover it with `GET /orgs/{org_id}/projects`. A project-narrowed token may only name its own project (403 `TOKEN_PROJECT_MISMATCH` otherwise). */
+                projectSlug: string;
+                /** @description Which design token release to serve: an exact version (`1.4.2`, which never changes), a major version (`1`, the newest 1.x release and never 2.0.0) or `stable` (the release the project's stable channel points at). */
+                ref: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
                 };
             };
             /** @description `VALIDATION_ERROR` (`field: "release"`) — `ref` is not a version, a major version or `stable` */
@@ -4148,7 +4598,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4371,7 +4821,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4575,7 +5025,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4687,7 +5137,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4803,7 +5253,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: `SCHEDULE_NOT_DRAFT` — `publishAt` was sent but the working version is not a draft; `SCHEDULE_NEEDS_PUBLISH` — `unpublishAt` on a draft with no publish date; `SCHEDULE_NOT_SET` — both dates cleared, and none was set. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. Also: `SCHEDULE_NOT_DRAFT` — `publishAt` was sent but the working version is not a draft; `SCHEDULE_NEEDS_PUBLISH` — `unpublishAt` on a draft with no publish date; `SCHEDULE_NOT_SET` — both dates cleared, and none was set. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4915,7 +5365,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5027,7 +5477,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5227,7 +5677,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5339,7 +5789,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5541,7 +5991,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5857,7 +6307,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"] | components["schemas"]["ErrorEnvelope"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6061,7 +6511,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6257,7 +6707,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6457,7 +6907,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -6817,7 +7267,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7034,7 +7484,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7148,7 +7598,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7352,7 +7802,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7464,7 +7914,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7576,7 +8026,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_TRASH_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_TRASH_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7688,7 +8138,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the working version is frozen (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio); `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
+            /** @description `VERSION_LOCKED` — an editor holds the checkout (`holder.name`, `expiresAt`, `heldSince`; nothing was written); `VERSION_FROZEN` — the write would change a frozen version (`frozenUntil`, `frozenBy.name`; nothing was written, and it stays refused until the freeze ends or is lifted in Studio). A write that creates a new version instead (an edit to the published version of a document type with versioning on) is not refused; `SLUG_CONFLICT` — the slug is taken. Also: CANNOT_DRAFT_IN_USE. */
             409: {
                 headers: {
                     [name: string]: unknown;

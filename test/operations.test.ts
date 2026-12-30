@@ -72,6 +72,8 @@ const CALLS: Record<string, (site: ProjectResources, hv: ReturnType<typeof creat
   'designTokens.updateTheme': s => s.designTokens.updateTheme({} as never),
   'designTokens.css': s => s.designTokens.css(),
   'designTokens.w3c': s => s.designTokens.w3c(),
+  'designTokens.swift': s => s.designTokens.swift(),
+  'designTokens.kotlin': s => s.designTokens.kotlin(),
   'library.list': s => s.library.list(),
   'library.plan': s => s.library.plan(ITEMS),
   'library.insert': s => s.library.insert(ITEMS),

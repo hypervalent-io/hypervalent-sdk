@@ -134,6 +134,10 @@ export interface ProjectResources {
     /** The stylesheet, as text. */
     css(options?: CallOptions): Promise<string>
     w3c(options?: CallOptions): Promise<Answer<'getDesignTokensW3C'>>
+    /** The SwiftUI source file for an iOS or macOS app, as text (API spec 1.40.0). */
+    swift(options?: CallOptions): Promise<string>
+    /** The Jetpack Compose source file for an Android app, as text (API spec 1.40.0). */
+    kotlin(options?: CallOptions): Promise<string>
   }
   library: {
     list(options?: CallOptions): Promise<Answer<'listLibrary'>>
@@ -318,7 +322,9 @@ function projectResources(request: RequestFn, projectSlug: ProjectSlugFn): Proje
       updateTheme: (body, options) => post(() => '/design-token-theme', body, options),
       // The transport answers an empty body as null.
       css: async options => (await call<string | null>('GET', () => '/design-tokens.css', options, { accept: 'text/css' })) ?? '',
-      w3c: options => get(() => '/design-tokens.tokens.json', options)
+      w3c: options => get(() => '/design-tokens.tokens.json', options),
+      swift: async options => (await call<string | null>('GET', () => '/design-tokens.swift', options, { accept: 'text/plain' })) ?? '',
+      kotlin: async options => (await call<string | null>('GET', () => '/design-tokens.kt', options, { accept: 'text/plain' })) ?? ''
     },
     library: {
       list: options => get(() => '/library', options),

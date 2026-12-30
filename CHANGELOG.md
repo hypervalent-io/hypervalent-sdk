@@ -2,6 +2,15 @@
 
 Each release of `@hypervalent-io/sdk` has a section here, and a `vX.Y.Z` tag cannot publish without one. Before 1.0.0 a minor version could break the client's API. From 1.0.0, releases follow the [versioning policy](https://github.com/hypervalent-io/hypervalent-sdk#versioning).
 
+## 1.12.0
+
+Design tokens for iOS and Android apps, and wire types synced to API spec 1.41.0. Calls written for 1.11.0 still compile and behave the same.
+
+- `designTokens.swift()` and `designTokens.kotlin()` answer a project's design tokens as a SwiftUI source file and a Jetpack Compose source file, as text (spec 1.40.0)
+- `tokens pull` writes them too: an `--out` ending in `.swift` gets the SwiftUI file and `.kt` the Jetpack Compose file, from a release (`@1.4.2`, `@1`, `@stable`) or the plain address. Each file holds every color scheme, so `--scheme` stays for the tokens JSON
+- The spec's descriptions say that a public project's cached design-token exports show a change within a minute (spec 1.39.0), and that a write to a frozen version is not refused when it creates a new version (spec 1.41.0). No type changes
+- Needs API v0.13.1 or later for the Swift and Kotlin files; everything else reads older answers unchanged
+
 ## 1.11.0
 
 Design tokens on disk with one command. Calls written for 1.10.0 still compile and behave the same.
